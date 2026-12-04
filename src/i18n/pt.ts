@@ -34,6 +34,20 @@ export const pt: Messages = {
   "footer.source": "Código-fonte",
   "footer.privacyPolicy": "Política de privacidade",
   "footer.terms": "Termos de serviço",
+  "source.phone": "Telemóvel",
+  "phone.intro":
+    "Escolha os destinatários diretamente nos contactos deste telemóvel. O telemóvel abre o seu próprio seletor de contactos, e pode escolher várias pessoas de uma vez.",
+  "phone.pick": "Escolher contactos",
+  "phone.picking": "À espera da sua escolha…",
+  "phone.none": "Os contactos escolhidos não têm morada postal.",
+  "phone.privacy":
+    "Só as pessoas que escolher, e delas só o nome e a morada postal, chegam a esta aplicação. Ficam guardados apenas neste navegador.",
+  "contacts.added": { one: "Foi adicionada 1 morada.", other: "Foram adicionadas {n} moradas." },
+  "contacts.allKnown": "Já estão todos na lista.",
+  "addrType.home": "Casa",
+  "addrType.work": "Trabalho",
+  "addrType.other": "Outra",
+  "file.vcardHint": "No iPhone: em Contactos, abra Listas, mantenha premida uma lista e escolha Exportar para obter um ficheiro .vcf.",
   "offline.download": "Versão offline",
   "offline.downloadTitle":
     "Descarregue a aplicação inteira num único ficheiro HTML. Guarde-o onde quiser e abra-o no navegador: funciona sem rede.",
@@ -90,7 +104,8 @@ export const pt: Messages = {
   "file.drop": "Largue um ficheiro aqui",
   "file.or": "ou",
   "file.browse": "escolha um ficheiro",
-  "file.formats": "CSV, Excel (.xlsx), LibreOffice (.ods) ou texto. Os cabeçalhos das colunas são reconhecidos em qualquer idioma.",
+  "file.formats":
+    "CSV, Excel (.xlsx), LibreOffice (.ods), vCard (.vcf) ou texto. Os cabeçalhos das colunas são reconhecidos em qualquer idioma.",
   "file.template": "Descarregar um modelo",
   "file.reading": "A ler…",
 

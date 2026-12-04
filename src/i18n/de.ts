@@ -33,6 +33,21 @@ export const de: Messages = {
   "footer.source": "Quellcode",
   "footer.privacyPolicy": "Datenschutzerklärung",
   "footer.terms": "Nutzungsbedingungen",
+  "source.phone": "Telefon",
+  "phone.intro":
+    "Empfänger direkt aus den Kontakten dieses Telefons wählen. Das Telefon öffnet seine eigene Kontaktauswahl; mehrere Personen auf einmal sind möglich.",
+  "phone.pick": "Kontakte wählen",
+  "phone.picking": "Warte auf Ihre Auswahl…",
+  "phone.none": "Die gewählten Kontakte haben keine Postanschrift.",
+  "phone.privacy":
+    "Nur die gewählten Personen und von ihnen nur Name und Postanschrift kommen in diese App. Sie werden nur in diesem Browser gespeichert.",
+  "contacts.added": { one: "1 Adresse hinzugefügt.", other: "{n} Adressen hinzugefügt." },
+  "contacts.allKnown": "Alle sind schon auf der Liste.",
+  "addrType.home": "Privat",
+  "addrType.work": "Arbeit",
+  "addrType.other": "Andere",
+  "file.vcardHint":
+    "Auf dem iPhone: in Kontakte die Listen öffnen, eine Liste gedrückt halten und Exportieren wählen – so entsteht eine .vcf-Datei.",
   "offline.download": "Offline-Version",
   "offline.downloadTitle":
     "Die ganze App als eine HTML-Datei herunterladen. Irgendwo speichern und im Browser öffnen: Sie funktioniert ohne Netzwerk.",
@@ -89,7 +104,7 @@ export const de: Messages = {
   "file.drop": "Datei hierher ziehen",
   "file.or": "oder",
   "file.browse": "Datei auswählen",
-  "file.formats": "CSV, Excel (.xlsx), LibreOffice (.ods) oder Text. Spaltenüberschriften werden in jeder Sprache erkannt.",
+  "file.formats": "CSV, Excel (.xlsx), LibreOffice (.ods), vCard (.vcf) oder Text. Spaltenüberschriften werden in jeder Sprache erkannt.",
   "file.template": "Vorlage herunterladen",
   "file.reading": "Wird gelesen…",
 

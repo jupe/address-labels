@@ -23,7 +23,7 @@ import { Footer, PrivacyBanner, PrivacyPill } from "./Privacy";
 import { GoogleSource } from "./recipients/GoogleSource";
 import { isLocalFile } from "./offline";
 import { ImportDialog } from "./recipients/ImportDialog";
-import { FileSource, PasteSource } from "./recipients/ImportSources";
+import { FileSource, PasteSource, PhoneSource, useCanPickContacts, type OnContacts } from "./recipients/ImportSources";
 import { RecipientList } from "./recipients/RecipientList";
 import { PrintOptions } from "./sheet/PrintOptions";
 import { SheetEditor } from "./sheet/SheetEditor";
@@ -44,7 +44,7 @@ function initialSettings(): Settings {
   });
 }
 
-type SourceTab = "google" | "file" | "paste";
+type SourceTab = "google" | "phone" | "file" | "paste";
 
 const STEPS = ["recipients", "sheet", "preview", "stamps"] as const;
 type Step = (typeof STEPS)[number];
@@ -79,6 +79,7 @@ export function App() {
   };
   const [notice, setNotice] = useState<Notice | null>(null);
   const [withoutAddress, setWithoutAddress] = useState<string[]>([]);
+  const canPick = useCanPickContacts();
   const [tab, setTab] = useState<SourceTab>(isLocalFile() ? "file" : "google");
   const [step, setStepState] = useState<Step>(stepFromHash);
   const install = useInstallPrompt();
@@ -187,6 +188,16 @@ export function App() {
     const next = replace ? addresses : [...list.addresses, ...addresses];
     setList({ addresses: next, excluded: replace ? [] : list.excluded });
   }
+
+  const onContacts: OnContacts = (r) => {
+    // A contact already on the list (same vCard UID) is not added twice.
+    const known = new Set(list.addresses.map((a) => a.id));
+    const fresh = r.addresses.filter((a) => !known.has(a.id));
+    addAddresses(fresh, false);
+    setWithoutAddress(r.withoutAddress);
+    if (r.addresses.length && !fresh.length) notify("info", t("contacts.allKnown"));
+    else notify("ok", t("contacts.added", { n: fresh.length }));
+  };
 
   function onFetched(r: FetchResult, labelNames: string[]) {
     const keep = list.addresses.filter((a) => a.source !== "google" || a.edited);
@@ -382,16 +393,19 @@ export function App() {
                     onChange={setTab}
                     tabs={[
                       { key: "google", label: t("source.google"), icon: "contacts" },
+                      ...(canPick ? [{ key: "phone" as const, label: t("source.phone"), icon: "phone" as const }] : []),
                       { key: "file", label: t("source.file"), icon: "file" },
                       { key: "paste", label: t("source.paste"), icon: "clipboard" },
                     ]}
                   />
                   <div class="tab-panel">
                     {tab === "google" && <GoogleSource onFetched={onFetched} />}
-                    {tab === "file" && <FileSource onRows={(rows, source) => setImporting({ rows, source })} />}
+                    {tab === "phone" && <PhoneSource onContacts={onContacts} />}
+                    {tab === "file" && <FileSource onRows={(rows, source) => setImporting({ rows, source })} onContacts={onContacts} />}
                     {tab === "paste" && (
                       <PasteSource
                         onRows={(rows, source) => setImporting({ rows, source })}
+                        onContacts={onContacts}
                         onBlocks={(addresses) => {
                           addAddresses(addresses, false);
                           notify("ok", t("paste.added", { n: addresses.length }));

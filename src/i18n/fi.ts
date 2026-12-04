@@ -32,6 +32,20 @@ export const fi: Messages = {
   "footer.source": "Lähdekoodi",
   "footer.privacyPolicy": "Tietosuojaseloste",
   "footer.terms": "Käyttöehdot",
+  "source.phone": "Puhelin",
+  "phone.intro":
+    "Valitse vastaanottajat suoraan tämän puhelimen yhteystiedoista. Puhelin avaa oman yhteystietovalitsimensa, ja voit valita monta kerralla.",
+  "phone.pick": "Valitse yhteystiedot",
+  "phone.picking": "Odotetaan valintaa…",
+  "phone.none": "Valituilla yhteystiedoilla ei ole postiosoitetta.",
+  "phone.privacy":
+    "Sovellukseen tulevat vain valitsemasi henkilöt ja heistä vain nimi ja postiosoite. Ne tallentuvat vain tähän selaimeen.",
+  "contacts.added": { one: "Lisättiin 1 osoite.", other: "Lisättiin {n} osoitetta." },
+  "contacts.allKnown": "Kaikki ovat jo listalla.",
+  "addrType.home": "Koti",
+  "addrType.work": "Työ",
+  "addrType.other": "Muu",
+  "file.vcardHint": "iPhonessa: avaa Yhteystiedot → Listat, paina listaa pitkään ja valitse Vie, niin saat .vcf-tiedoston.",
   "offline.download": "Offline-versio",
   "offline.downloadTitle":
     "Lataa koko sovellus yhtenä HTML-tiedostona. Tallenna se minne haluat ja avaa selaimessa: se toimii ilman verkkoyhteyttä.",
@@ -88,7 +102,7 @@ export const fi: Messages = {
   "file.drop": "Pudota tiedosto tähän",
   "file.or": "tai",
   "file.browse": "valitse tiedosto",
-  "file.formats": "CSV, Excel (.xlsx), LibreOffice (.ods) tai teksti. Sarakeotsikot tunnistetaan kielestä riippumatta.",
+  "file.formats": "CSV, Excel (.xlsx), LibreOffice (.ods), vCard (.vcf) tai teksti. Sarakeotsikot tunnistetaan kielestä riippumatta.",
   "file.template": "Lataa mallipohja",
   "file.reading": "Luetaan…",
 

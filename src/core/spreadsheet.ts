@@ -150,7 +150,7 @@ export async function readSpreadsheet(file: File): Promise<Rows> {
 }
 
 /** UTF-8, falling back to Windows-1252 (old Excel CSV exports) when the text is not valid UTF-8. */
-async function readText(file: File): Promise<string> {
+export async function readText(file: File): Promise<string> {
   const buf = await file.arrayBuffer();
   try {
     return new TextDecoder("utf-8", { fatal: true }).decode(buf);
