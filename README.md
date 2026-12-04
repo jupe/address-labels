@@ -9,6 +9,14 @@ Print address labels for postcards and letters. Recipients can come from **Googl
 - **No backend.** The whole app is one `index.html` that works on GitHub Pages, any static host, or opened straight from your own disk.
 - **Private by design.** Addresses travel only between your browser and Google. Everything else (the address list, settings, your own label sheets and font) is kept in the browser's `localStorage` on your own computer. There are no analytics, cookies or tracking.
 
+<p align="center">
+  <img src="docs/screenshots/recipients.png" alt="Step 1: recipients from Google Contacts, a file or pasted text, with the address list" width="49%">
+  <img src="docs/screenshots/label-sheet-dark.png" alt="Step 2: label sheet and print settings with a live preview, dark theme" width="49%">
+</p>
+<p align="center">
+  <img src="docs/screenshots/stamps.png" alt="Step 4: how many stamps to buy, by zone and country" width="70%">
+</p>
+
 ## Features
 
 - **Languages:** Finnish, English, German and Portuguese. The app follows the browser language and can be switched from the top bar.
