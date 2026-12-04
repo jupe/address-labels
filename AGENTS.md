@@ -12,6 +12,16 @@ Address labels is a browser-only app that prints postal addresses on label sheet
 - `src/i18n/`: translations (`en` is the reference; `fi`, `de`, `pt`).
 - `public/`: PWA files (manifest, icons, `sw.js`), `privacy.html`, `terms.html`.
 
+## Scope
+
+What belongs in the app decides how issues are handled. The triage agent reads this section.
+
+**In scope:** getting postal addresses in (contacts, files, pasting, typing), keeping recipient lists (households, duplicates, sent marks, backups), printing them accurately on label sheets and related paper (return-address labels, envelopes), counting postage, translations, accessibility, label sheet presets, and fixes to any of this.
+
+**Out of scope:** servers, user accounts or cloud sync; analytics or tracking; sending mail, email or messages; storing data anywhere but the user's browser and files they save themselves; payments; paid or keyed third-party APIs; printing things that are not addresses (a general label designer).
+
+**Needs the owner's decision first:** a new data source or Google permission, a new runtime dependency, a new step or a large change to the UI, changing defaults or removing a feature, anything touching the privacy policy or terms, and any idea that only partly fits the scope above.
+
 ## Hard rules
 
 - **Privacy.** No server, analytics, trackers, cookies, external fonts or CDNs. The only network requests are the user's own Google sign-in and People API calls. User data stays in the browser (`localStorage`, prefix `address-labels:`). The service worker handles only same-origin GET requests and never caches Google requests.
