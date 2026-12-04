@@ -4,6 +4,7 @@ import { clearAll } from "../core/storage";
 import { useI18n } from "../i18n";
 import { Icon } from "./icons";
 import { Button, Dialog } from "./kit";
+import { isLocalFile, OFFLINE_FILE, siteUrl } from "./offline";
 import { useApp } from "./state";
 
 function Points() {
@@ -133,9 +134,17 @@ export function Footer() {
           {t("privacy.deleteAll")}
         </button>
         <span aria-hidden="true">·</span>
-        <a href="privacy.html">{t("footer.privacyPolicy")}</a>
+        <a href={siteUrl("privacy.html")}>{t("footer.privacyPolicy")}</a>
         <span aria-hidden="true">·</span>
-        <a href="terms.html">{t("footer.terms")}</a>
+        <a href={siteUrl("terms.html")}>{t("footer.terms")}</a>
+        {!isLocalFile() && (
+          <>
+            <span aria-hidden="true">·</span>
+            <a href={OFFLINE_FILE} download={OFFLINE_FILE} title={t("offline.downloadTitle")}>
+              {t("offline.download")}
+            </a>
+          </>
+        )}
         <span aria-hidden="true">·</span>
         <a href="https://github.com/jupe/address-labels" target="_blank" rel="noopener">
           {t("footer.source")}
