@@ -3,6 +3,7 @@ import type { Address } from "./address";
 import { validateLayout, type Layout } from "./layout";
 import { DEFAULT_OPTIONS, type RenderOptions } from "./plan";
 import { DEFAULT_LAYOUT_ID, PRESETS } from "./presets";
+import { defaultStampSettings, type StampSettings } from "./stamps";
 
 const PREFIX = "postaddrprinter:";
 
@@ -13,6 +14,17 @@ export interface Settings {
   labelIds: string[];
   /** OAuth client id; overrides the one baked in at build time. */
   clientId: string;
+  /** UI language; null = follow the browser. */
+  lang: string | null;
+  /** The privacy notice has been acknowledged. */
+  privacyAck: boolean;
+  stamps: StampSettings;
+}
+
+export interface SettingDefaults {
+  homeCountry: string;
+  layoutId: string;
+  currency: string;
 }
 
 export interface SavedList {
@@ -52,13 +64,21 @@ function write(key: string, value: unknown) {
   }
 }
 
-export function loadSettings(): Settings {
+export function loadSettings(defaults: Partial<SettingDefaults> = {}): Settings {
   const s = read<Partial<Settings>>("settings", {});
+  const stampDefaults = defaultStampSettings(defaults.currency);
   return {
-    layoutId: s.layoutId ?? DEFAULT_LAYOUT_ID,
-    options: { ...DEFAULT_OPTIONS, ...(s.options ?? {}) },
+    layoutId: s.layoutId ?? defaults.layoutId ?? DEFAULT_LAYOUT_ID,
+    options: { ...DEFAULT_OPTIONS, homeCountry: defaults.homeCountry ?? DEFAULT_OPTIONS.homeCountry, ...(s.options ?? {}) },
     labelIds: Array.isArray(s.labelIds) ? s.labelIds : [],
     clientId: s.clientId ?? "",
+    lang: typeof s.lang === "string" ? s.lang : null,
+    privacyAck: s.privacyAck === true,
+    stamps: {
+      ...stampDefaults,
+      ...(s.stamps ?? {}),
+      zones: { ...stampDefaults.zones, ...(s.stamps?.zones ?? {}) },
+    },
   };
 }
 
@@ -90,6 +110,11 @@ export function saveList(l: SavedList) {
 
 export function clearList() {
   store.removeItem(PREFIX + "list");
+}
+
+/** Removes everything this app has stored in the browser. */
+export function clearAll() {
+  for (const key of ["settings", "layouts", "list"]) store.removeItem(PREFIX + key);
 }
 
 /** Export custom sheets as a JSON file body. */

@@ -31,6 +31,16 @@ describe("storage", () => {
     expect(S.allLayouts().at(-1)!.id).toBe("oma");
   });
 
+  it("uses locale defaults and clears everything", () => {
+    const s = S.loadSettings({ homeCountry: "DE", currency: "EUR", layoutId: "avery-l7160" });
+    expect([s.options.homeCountry, s.layoutId, s.lang, s.privacyAck, s.stamps.zones.domestic.perItem]).toEqual(["DE", "avery-l7160", null, false, 1]);
+    S.saveSettings({ ...s, privacyAck: true });
+    S.saveList({ addresses: [], excluded: [] });
+    expect(st.m.size).toBe(2);
+    S.clearAll();
+    expect(st.m.size).toBe(0);
+  });
+
   it("drops invalid stored sheets", () => {
     st.setItem("postaddrprinter:layouts", JSON.stringify([{ ...custom, labelWidth: 500 }]));
     expect(S.loadCustomLayouts()).toEqual([]);
