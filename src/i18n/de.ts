@@ -33,6 +33,13 @@ export const de: Messages = {
   "footer.source": "Quellcode",
   "footer.privacyPolicy": "Datenschutzerklärung",
   "footer.terms": "Nutzungsbedingungen",
+  "offline.download": "Offline-Version",
+  "offline.downloadTitle":
+    "Die ganze App als eine HTML-Datei herunterladen. Irgendwo speichern und im Browser öffnen: Sie funktioniert ohne Netzwerk.",
+  "offline.googleTitle": "Google Kontakte brauchen die Online-Version.",
+  "offline.googleText":
+    "Dies ist die aus einer Datei geöffnete Offline-Kopie, und Google erlaubt die Anmeldung nur von der Webadresse der App. Exportieren Sie Ihre Kontakte in Google Kontakte als CSV-Datei und importieren Sie sie im Tab „Datei“, oder nutzen Sie die Online-Version.",
+  "offline.openOnline": "Online-Version öffnen",
 
   "recipients.title": "Empfänger",
   "sheet.title": "Etikettenbogen",

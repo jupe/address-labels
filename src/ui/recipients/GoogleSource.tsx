@@ -4,12 +4,37 @@ import { AuthExpiredError, fetchAddresses, listLabels, type ContactLabel, type F
 import { useI18n } from "../../i18n";
 import { Icon } from "../icons";
 import { Button, Field, focusOnce } from "../kit";
+import { isLocalFile, ONLINE_URL } from "../offline";
 import { errorText, useApp } from "../state";
 
 const BUILD_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined) ?? "";
 const SETUP_URL = "https://github.com/jupe/address-labels#setting-up-the-google-connection";
 
-export function GoogleSource({ onFetched }: { onFetched: (r: FetchResult, labelNames: string[]) => void }) {
+export function GoogleSource(props: { onFetched: (r: FetchResult, labelNames: string[]) => void }) {
+  return isLocalFile() ? <OfflineNotice /> : <GoogleConnect {...props} />;
+}
+
+/** Google sign-in cannot work from a file opened from disk. */
+function OfflineNotice() {
+  const { t } = useI18n();
+  return (
+    <div class="stack">
+      <p class="callout info">
+        <Icon name="contacts" size={16} />
+        <span>
+          <strong>{t("offline.googleTitle")}</strong> {t("offline.googleText")}
+        </span>
+      </p>
+      <p>
+        <a href={ONLINE_URL} target="_blank" rel="noopener">
+          {t("offline.openOnline")} ↗
+        </a>
+      </p>
+    </div>
+  );
+}
+
+function GoogleConnect({ onFetched }: { onFetched: (r: FetchResult, labelNames: string[]) => void }) {
   const { t } = useI18n();
   const { settings, updateSettings, notify } = useApp();
   const clientId = settings.clientId || BUILD_CLIENT_ID;

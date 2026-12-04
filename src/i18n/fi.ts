@@ -32,6 +32,13 @@ export const fi: Messages = {
   "footer.source": "Lähdekoodi",
   "footer.privacyPolicy": "Tietosuojaseloste",
   "footer.terms": "Käyttöehdot",
+  "offline.download": "Offline-versio",
+  "offline.downloadTitle":
+    "Lataa koko sovellus yhtenä HTML-tiedostona. Tallenna se minne haluat ja avaa selaimessa: se toimii ilman verkkoyhteyttä.",
+  "offline.googleTitle": "Google-yhteystiedot vaativat verkkoversion.",
+  "offline.googleText":
+    "Tämä on tiedostosta avattu offline-kopio, ja Google sallii kirjautumisen vain sovelluksen verkko-osoitteesta. Vie yhteystiedot Google Contactsista CSV-tiedostona ja tuo se Tiedosto-välilehdellä, tai käytä verkkoversiota.",
+  "offline.openOnline": "Avaa verkkoversio",
 
   "recipients.title": "Vastaanottajat",
   "sheet.title": "Tarra-arkki",

@@ -34,6 +34,13 @@ export const pt: Messages = {
   "footer.source": "Código-fonte",
   "footer.privacyPolicy": "Política de privacidade",
   "footer.terms": "Termos de serviço",
+  "offline.download": "Versão offline",
+  "offline.downloadTitle":
+    "Descarregue a aplicação inteira num único ficheiro HTML. Guarde-o onde quiser e abra-o no navegador: funciona sem rede.",
+  "offline.googleTitle": "O Google Contactos precisa da versão online.",
+  "offline.googleText":
+    "Esta é a cópia offline aberta a partir de um ficheiro, e a Google só permite iniciar sessão a partir do endereço web da aplicação. Exporte os contactos do Google Contactos como ficheiro CSV e importe-o no separador Ficheiro, ou use a versão online.",
+  "offline.openOnline": "Abrir a versão online",
 
   "recipients.title": "Destinatários",
   "sheet.title": "Folha de etiquetas",

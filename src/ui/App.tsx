@@ -21,6 +21,7 @@ import { Button, Card, Tabs, Toggle } from "./kit";
 import { Preview } from "./Preview";
 import { Footer, PrivacyBanner, PrivacyPill } from "./Privacy";
 import { GoogleSource } from "./recipients/GoogleSource";
+import { isLocalFile } from "./offline";
 import { ImportDialog } from "./recipients/ImportDialog";
 import { FileSource, PasteSource } from "./recipients/ImportSources";
 import { RecipientList } from "./recipients/RecipientList";
@@ -78,7 +79,7 @@ export function App() {
   };
   const [notice, setNotice] = useState<Notice | null>(null);
   const [withoutAddress, setWithoutAddress] = useState<string[]>([]);
-  const [tab, setTab] = useState<SourceTab>("google");
+  const [tab, setTab] = useState<SourceTab>(isLocalFile() ? "file" : "google");
   const [step, setStepState] = useState<Step>(stepFromHash);
   const install = useInstallPrompt();
   const setStep = (s: Step) => {

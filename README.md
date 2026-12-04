@@ -39,6 +39,7 @@ Print address labels for postcards and letters. Recipients can come from **Googl
 - **Printing:** the browser print dialog or a PDF download, a calibration page, and X/Y offsets to correct printer alignment.
 - Four steps in tabs (recipients → label sheet → preview → stamps). Light and dark themes; works on phones too.
 - **Installable and offline:** on GitHub Pages the app can be installed (Chrome, Edge, Android, or "Add to Home Screen" on iOS) and then works without a network. Only Google sign-in needs a connection.
+- **Offline version as one file:** the **Offline version** link at the bottom of the app downloads the whole app as a single `address-labels.html` ([direct link](https://jupe.github.io/address-labels/address-labels.html)). Save it anywhere, even on a USB stick, and open it in any browser: it makes no network requests at all. Google sign-in is not available in that copy, because Google only allows it from the app's web address. Export your contacts from Google Contacts as a CSV file and import that file instead.
 
 ## Usage
 

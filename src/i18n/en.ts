@@ -33,6 +33,13 @@ export const en = {
   "footer.source": "Source code",
   "footer.privacyPolicy": "Privacy policy",
   "footer.terms": "Terms of service",
+  "offline.download": "Offline version",
+  "offline.downloadTitle":
+    "Download the whole app as one HTML file. Save it anywhere and open it in a browser: it works without a network.",
+  "offline.googleTitle": "Google Contacts needs the online version.",
+  "offline.googleText":
+    "This is the offline copy opened from a file, and Google only allows sign-in from the app's web address. Export your contacts from Google Contacts as a CSV file and import it on the File tab, or use the online version.",
+  "offline.openOnline": "Open the online version",
 
   "recipients.title": "Recipients",
   "sheet.title": "Label sheet",

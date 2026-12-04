@@ -512,6 +512,11 @@ fieldset > .hint {
 .callout .icon {
   margin-top: 2px;
 }
+.callout.info {
+  border-color: color-mix(in srgb, var(--accent) 25%, transparent);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  color: var(--ink-2);
+}
 details.callout {
   display: block;
 }
