@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
-import type { Address } from "../core/address";
+import { carryAlternative, type Address } from "../core/address";
+import { activeList, setSent, updateList, type RecipientList as RecipientListData } from "../core/lists";
+import { sortAddresses } from "../core/sort";
 import { guessHomeCountry } from "../core/countries";
 import { perPage, type Layout } from "../core/layout";
 import { measure, pdfBlob, renderCalibrationPdf, renderPdf, setCustomFont as useFontInPdf, type CustomFont } from "../core/pdf";
@@ -13,6 +15,7 @@ import type { FetchResult } from "../google/contacts";
 import { detectLang, I18nContext, isLang, LANGUAGES, makeI18n, type Lang } from "../i18n";
 import { downloadBlob, printPdfBlob, timestamp } from "./files";
 import { fontStack, registerFontFace } from "./fonts";
+import { useInstallPrompt } from "./pwa";
 import { Icon } from "./icons";
 import { Button, Card, Tabs, Toggle } from "./kit";
 import { Preview } from "./Preview";
@@ -24,7 +27,7 @@ import { RecipientList } from "./recipients/RecipientList";
 import { PrintOptions } from "./sheet/PrintOptions";
 import { SheetEditor } from "./sheet/SheetEditor";
 import { SheetPicker } from "./sheet/SheetPicker";
-import { AppContext, errorText, type AppState, type Notice, type NoticeKind } from "./state";
+import { AppContext, errorText, type AppState, type Notice, type NoticeAction, type NoticeKind } from "./state";
 import { StampsCard } from "./Stamps";
 
 const browserLangs = typeof navigator !== "undefined" ? (navigator.languages ?? [navigator.language]) : ["en"];
@@ -52,7 +55,10 @@ const stepFromHash = (): Step => {
 export function App() {
   const [settings, setSettings] = useState(initialSettings);
   const [custom, setCustom] = useState(store.loadCustomLayouts);
-  const [list, setList] = useState(store.loadList);
+  const [lists, setLists] = useState(store.loadLists);
+  const list = activeList(lists);
+  /** Change the active list; fields left out keep their value. */
+  const setList = (patch: Partial<RecipientListData>) => setLists((s) => updateList(s, { ...activeList(s), ...patch }));
   const [customFont, setCustomFontState] = useState<CustomFont | null>(() => {
     const f = store.loadCustomFont();
     useFontInPdf(f);
@@ -74,6 +80,7 @@ export function App() {
   const [withoutAddress, setWithoutAddress] = useState<string[]>([]);
   const [tab, setTab] = useState<SourceTab>("google");
   const [step, setStepState] = useState<Step>(stepFromHash);
+  const install = useInstallPrompt();
   const setStep = (s: Step) => {
     setStepState(s);
     history.replaceState(null, "", `#${s}`);
@@ -91,7 +98,7 @@ export function App() {
 
   useEffect(() => store.saveSettings(settings), [settings]);
   useEffect(() => store.saveCustomLayouts(custom), [custom]);
-  useEffect(() => store.saveList(list), [list]);
+  useEffect(() => store.saveLists(lists), [lists]);
 
   // ---- language -----------------------------------------------------------
   const lang: Lang = isLang(settings.lang) ? settings.lang : detectLang(browserLangs);
@@ -103,10 +110,10 @@ export function App() {
   }, [lang, t]);
 
   // ---- notices --------------------------------------------------------------
-  const notify = (kind: NoticeKind, text: string) => setNotice({ kind, text, id: Date.now() });
+  const notify = (kind: NoticeKind, text: string, action?: NoticeAction) => setNotice({ kind, text, action, id: Date.now() });
   useEffect(() => {
     if (!notice || notice.kind === "error") return;
-    const timer = setTimeout(() => setNotice((n) => (n?.id === notice.id ? null : n)), 6000);
+    const timer = setTimeout(() => setNotice((n) => (n?.id === notice.id ? null : n)), notice.action ? 20000 : 6000);
     return () => clearTimeout(timer);
   }, [notice]);
 
@@ -123,7 +130,11 @@ export function App() {
     return o.fontFamily === "custom" && !customFont ? { ...o, fontFamily: "helvetica" as const } : o;
   }, [settings.options, outline, customFont]);
   const excluded = useMemo(() => new Set(list.excluded), [list.excluded]);
-  const selected = useMemo(() => list.addresses.filter((a) => !excluded.has(a.id)), [list.addresses, excluded]);
+  const sorted = useMemo(
+    () => sortAddresses(list.addresses, settings.sort, settings.options.homeCountry, lang),
+    [list.addresses, settings.sort, settings.options.homeCountry, lang],
+  );
+  const selected = useMemo(() => sorted.filter((a) => !excluded.has(a.id)), [sorted, excluded]);
   const pages = useMemo(() => {
     try {
       return planPages(selected, layout, options, measure(options.fontFamily));
@@ -140,7 +151,21 @@ export function App() {
   );
 
   const updateSettings = (patch: Partial<Settings>) => setSettings((s) => ({ ...s, ...patch }));
-  const state: AppState = { settings, updateSettings, list, setList, custom, setCustom, layouts, customFont, setCustomFont, notify };
+  const state: AppState = {
+    settings,
+    updateSettings,
+    list,
+    setList,
+    lists,
+    setLists,
+    sorted,
+    custom,
+    setCustom,
+    layouts,
+    customFont,
+    setCustomFont,
+    notify,
+  };
   const labelFont = fontStack(options.fontFamily, !!customFont);
 
   // ---- actions ---------------------------------------------------------------
@@ -172,8 +197,15 @@ export function App() {
       return notify("ok", t("google.added", { n: fresh.length }));
     }
     const editedById = new Map(keep.filter((a) => a.source === "google").map((a) => [a.id, a]));
+    const previousById = new Map(list.addresses.map((a) => [a.id, a]));
     const manual = keep.filter((a) => a.source !== "google");
-    const merged = [...manual, ...r.addresses.map((a) => editedById.get(a.id) ?? a)];
+    const merged = [
+      ...manual,
+      ...r.addresses.map((a) => {
+        const prev = previousById.get(a.id);
+        return editedById.get(a.id) ?? (prev ? carryAlternative(prev, a) : a);
+      }),
+    ];
     setList({ addresses: merged, excluded: list.excluded.filter((id) => merged.some((a) => a.id === id)) });
     notify("ok", t("google.fetched", { n: r.addresses.length, labels: labelNames.join(", ") }));
   }
@@ -195,7 +227,7 @@ export function App() {
     setPrinting(true);
     try {
       const how = await printPdfBlob(pdfBlob(makeDoc(kind)));
-      notify("info", how === "tab" ? t("print.tabHint") : t("print.dialogHint"));
+      notify("info", how === "tab" ? t("print.tabHint") : t("print.dialogHint"), kind === "labels" ? markSentAction() : undefined);
     } catch (e) {
       notify("error", errorText(e, t));
     } finally {
@@ -209,6 +241,25 @@ export function App() {
       pdfBlob(makeDoc(kind)),
       `${base.toLowerCase().replace(/\s+/g, "-")}-${kind === "labels" ? timestamp() : savedLayout.id}.pdf`,
     );
+    const action = kind === "labels" ? markSentAction() : undefined;
+    if (action) notify("info", t("sent.downloaded"), action);
+  }
+
+  /** After printing, offer to mark the printed recipients as sent (if any are not yet). */
+  function markSentAction(): NoticeAction | undefined {
+    const ids = selected.filter((a) => !list.sent[a.id]).map((a) => a.id);
+    if (!ids.length) return undefined;
+    const listId = list.id;
+    return {
+      label: t("sent.markPrinted", { n: ids.length }),
+      run: () => {
+        setLists((s) => {
+          const l = s.lists.find((x) => x.id === listId);
+          return l ? updateList(s, setSent(l, ids, true)) : s;
+        });
+        notify("ok", t("sent.marked", { n: ids.length }));
+      },
+    };
   }
 
   const busyEditing = !!editor;
@@ -218,7 +269,9 @@ export function App() {
   const stepTitle = (k: Step) =>
     t(k === "recipients" ? "recipients.title" : k === "sheet" ? "sheet.title" : k === "preview" ? "preview.title" : "stamps.title");
   const stepSub: Record<Step, string> = {
-    recipients: list.addresses.length ? t("list.selected", { selected: selected.length, total: list.addresses.length }) : t("nav.empty"),
+    recipients: `${lists.lists.length > 1 ? `${list.name || t("lists.untitled")} · ` : ""}${
+      list.addresses.length ? t("list.selected", { selected: selected.length, total: list.addresses.length }) : t("nav.empty")
+    }`,
     sheet: `${i18n.num(layout.labelWidth)} × ${i18n.num(layout.labelHeight)} mm · ${t("preview.labels", { n: perPage(layout) })}`,
     preview: `${t("preview.labels", { n: labelCount })} · ${t("preview.sheets", { n: pages.length })}`,
     stamps: t("nav.stamps", { n: stampsNeeded }),
@@ -252,6 +305,11 @@ export function App() {
               </div>
             </div>
             <div class="topbar-right">
+              {install && (
+                <Button size="sm" icon="install" class="install-btn" title={t("pwa.installTitle")} onClick={install}>
+                  <span>{t("pwa.install")}</span>
+                </Button>
+              )}
               <PrivacyPill />
               <label class="lang-select" title={t("lang.label")}>
                 <Icon name="globe" size={16} />
@@ -277,6 +335,19 @@ export function App() {
             <div class={`toast ${notice.kind}`} role={notice.kind === "error" ? "alert" : "status"}>
               <Icon name={notice.kind === "error" ? "alert" : notice.kind === "ok" ? "check" : "info"} />
               <span class="grow">{notice.text}</span>
+              {notice.action && (
+                <Button
+                  size="sm"
+                  icon="send"
+                  onClick={() => {
+                    const run = notice.action!.run;
+                    setNotice(null);
+                    run();
+                  }}
+                >
+                  {notice.action.label}
+                </Button>
+              )}
               <Button variant="ghost" size="sm" icon="x" onClick={() => setNotice(null)} aria-label={t("common.close")} />
             </div>
           )}

@@ -1,7 +1,8 @@
 import { useMemo, useState } from "preact/hooks";
-import { addressIssues, countryCodeOf, formatAddress, type Address } from "../../core/address";
+import { addressIssues, chooseAlternative, countryCodeOf, formatAddress, type Address } from "../../core/address";
 import { countryName, countryOptions, flagEmoji } from "../../core/countries";
 import { useI18n, type Key } from "../../i18n";
+import { Icon } from "../icons";
 import { Button, Dialog, Field, focusOnce, Toggle } from "../kit";
 
 export function AddressDialog({
@@ -41,6 +42,14 @@ export function AddressDialog({
   const preview = formatAddress(draft, homeCountry);
   const issues = addressIssues(draft, homeCountry);
   const code = countryCodeOf(a);
+
+  const alts = address.alternatives;
+  function chooseAlt(i: number) {
+    const next = chooseAlternative(a, i);
+    setA(next);
+    setFree(!!next.lines?.length);
+    setFreeText((next.lines?.length ? next.lines : formatAddress(next, homeCountry)).join("\n"));
+  }
 
   function switchFree(on: boolean) {
     if (on) setFreeText(formatAddress({ ...a, lines: undefined }, homeCountry).join("\n"));
@@ -102,6 +111,22 @@ export function AddressDialog({
         }}
       >
         <div class="form-main">
+          {alts && alts.length > 1 && (
+            <div class="field">
+              <span class="field-label">{t("alt.choose", { n: alts.length })}</span>
+              <div class="segmented wrap" role="radiogroup" aria-label={t("alt.choose", { n: alts.length })}>
+                {alts.map((x, i) => (
+                  <label key={i} class={i === a.altIndex ? "on" : ""}>
+                    <input type="radio" name="alt" checked={i === a.altIndex} onChange={() => chooseAlt(i)} />
+                    <Icon name="home" size={14} />
+                    {x.label}
+                    <span class="muted small">{x.fields.city || x.fields.lines?.at(-1) || ""}</span>
+                  </label>
+                ))}
+              </div>
+              <span class="field-hint">{t("alt.hint")}</span>
+            </div>
+          )}
           <Toggle checked={free} onChange={switchFree}>
             {t("edit.freeText")}
           </Toggle>

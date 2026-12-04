@@ -25,6 +25,8 @@ export function Preview({
   const [pw, ph] = pageSize(layout);
   const used = new Set(options.usedSlots);
   const r = layout.cornerRadius ?? 0;
+  // A user's own font has a single face, so the PDF prints it without bold.
+  const boldFace = options.fontFamily !== "custom";
 
   return (
     <div class="preview">
@@ -48,10 +50,25 @@ export function Preview({
                     d={`M${rect.x + 3} ${rect.y + 3}L${rect.x + rect.width - 3} ${rect.y + rect.height - 3}M${rect.x + rect.width - 3} ${rect.y + 3}L${rect.x + 3} ${rect.y + rect.height - 3}`}
                   />
                 )}
+                {text?.sender && (
+                  <text
+                    class="sender"
+                    x={text.sender.x}
+                    y={text.sender.baseline}
+                    style={{ fontSize: `${text.sender.fontSize * PT_TO_MM}px` }}
+                  >
+                    {text.sender.text}
+                  </text>
+                )}
                 {text && (
                   <text class={text.truncated ? "truncated" : ""} style={{ fontSize: `${text.fontSize * PT_TO_MM}px` }}>
                     {text.lines.map((line, i) => (
-                      <tspan key={i} x={text.xs[i]} y={text.baselines[i]}>
+                      <tspan
+                        key={i}
+                        x={text.xs[i]}
+                        y={text.baselines[i]}
+                        font-weight={text.boldFirst && i === 0 && boldFace ? 700 : undefined}
+                      >
                         {line}
                       </tspan>
                     ))}

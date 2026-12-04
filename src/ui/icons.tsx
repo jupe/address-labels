@@ -37,6 +37,11 @@ const paths = {
   key: "M14 10a4 4 0 10-4 4l-6 6v-3h3v-3h3z",
   sparkle: "M12 3v4 M12 17v4 M3 12h4 M17 12h4 M6 6l2.5 2.5 M15.5 15.5L18 18 M6 18l2.5-2.5 M15.5 8.5L18 6",
   mail: "M3 6h18v12H3z M3 7l9 6 9-6",
+  send: "M21 3L3 10.5l7 2.5 2.5 7z M21 3l-11 10",
+  home: "M4 11l8-7 8 7 M6 9.5V20h12V9.5 M10 20v-5h4v5",
+  sort: "M7 4v16 M4 17l3 3 3-3 M17 20V4 M14 7l3-3 3 3",
+  list: "M9 6h11 M9 12h11 M9 18h11 M4.5 6h.01 M4.5 12h.01 M4.5 18h.01",
+  install: "M12 3v12 M7 10l5 5 5-5 M5 21h14",
 } as const;
 
 export type IconName = keyof typeof paths;

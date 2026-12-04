@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { addressIssues, destinationOf, emptyAddress, formatAddress, newId, type Address } from "../../core/address";
+import { addressIssues, chooseAlternative, destinationOf, emptyAddress, formatAddress, newId, type Address } from "../../core/address";
 import { flagEmoji } from "../../core/countries";
 import { exportCsv } from "../../core/csv";
+import { setSent } from "../../core/lists";
+import { SORT_KEYS, type SortKey } from "../../core/sort";
 import { useI18n, type Key } from "../../i18n";
 import { demoAddresses } from "../demo";
 import { downloadText, timestamp } from "../files";
@@ -10,12 +12,15 @@ import { Button } from "../kit";
 import { useApp } from "../state";
 import { AddressDialog } from "./AddressDialog";
 import { csvHeaders } from "./headers";
+import { ListSwitcher } from "./ListSwitcher";
 
 const FIELDS = ["name", "street", "extended", "poBox", "postalCode", "city", "region", "country", "countryCode"] as const;
 
 export function RecipientList({ withoutAddress }: { withoutAddress: string[] }) {
-  const { t } = useI18n();
-  const { list, setList, settings } = useApp();
+  const { t, locale } = useI18n();
+  const { list, setList, settings, updateSettings, sorted } = useApp();
+  const [onlyUnsent, setOnlyUnsent] = useState(false);
+  const sentDate = useMemo(() => new Intl.DateTimeFormat(locale, { day: "numeric", month: "numeric", year: "2-digit" }), [locale]);
   const home = settings.options.homeCountry;
   const [query, setQuery] = useState("");
   const [onlyIssues, setOnlyIssues] = useState(false);
@@ -38,15 +43,16 @@ export function RecipientList({ withoutAddress }: { withoutAddress: string[] }) 
 
   const rows = useMemo(
     () =>
-      list.addresses.map((a) => {
+      sorted.map((a) => {
         const lines = formatAddress(a, home);
         return { a, lines, issues: addressIssues(a, home), dest: destinationOf(a, home), text: lines.join(" ").toLowerCase() };
       }),
-    [list.addresses, home],
+    [sorted, home],
   );
   const withIssues = rows.filter((r) => r.issues.length).length;
+  const sentCount = rows.filter((r) => list.sent[r.a.id]).length;
   const q = query.trim().toLowerCase();
-  const visible = rows.filter((r) => (!q || r.text.includes(q)) && (!onlyIssues || r.issues.length));
+  const visible = rows.filter((r) => (!q || r.text.includes(q)) && (!onlyIssues || r.issues.length) && (!onlyUnsent || !list.sent[r.a.id]));
   const selected = list.addresses.length - list.addresses.filter((a) => excluded.has(a.id)).length;
 
   const update = (addresses: Address[], ex = list.excluded) =>
@@ -54,12 +60,16 @@ export function RecipientList({ withoutAddress }: { withoutAddress: string[] }) 
   const toggle = (id: string) =>
     setList({ ...list, excluded: excluded.has(id) ? list.excluded.filter((x) => x !== id) : [...list.excluded, id] });
   const setAll = (on: boolean) => setList({ ...list, excluded: on ? [] : list.addresses.map((a) => a.id) });
+  const toggleSent = (id: string) => setList(setSent(list, [id], !list.sent[id]));
+  const selectedIds = () => list.addresses.filter((a) => !excluded.has(a.id)).map((a) => a.id);
 
   function save(a: Address) {
     if (editing?.isNew) {
       update([{ ...a, source: "manual" }, ...list.addresses]);
     } else {
-      const before = list.addresses.find((x) => x.id === a.id);
+      const stored = list.addresses.find((x) => x.id === a.id);
+      // Choosing another of the contact's addresses is not a hand edit: compare against that address.
+      const before = stored && a.altIndex !== stored.altIndex && a.altIndex !== undefined ? chooseAlternative(stored, a.altIndex) : stored;
       const original =
         before?.original ?? (before && before.source !== "manual" ? (({ original: _o, ...rest }) => rest)(before) : undefined);
       const restored = !!original && !a.lines?.length && FIELDS.every((f) => (a[f] ?? "") === (original[f] ?? ""));
@@ -79,6 +89,7 @@ export function RecipientList({ withoutAddress }: { withoutAddress: string[] }) 
 
   return (
     <div class="recipients">
+      <ListSwitcher />
       {withoutAddress.length > 0 && (
         <details class="callout warn">
           <summary>
@@ -121,6 +132,24 @@ export function RecipientList({ withoutAddress }: { withoutAddress: string[] }) 
               >
                 <Icon name="download" size={16} /> {t("list.export")}
               </button>
+              <button role="menuitem" disabled={!selected} onClick={() => setList(setSent(list, selectedIds(), true))}>
+                <Icon name="send" size={16} /> {t("sent.markSelected", { n: selected })}
+              </button>
+              <button
+                role="menuitem"
+                disabled={!sentCount}
+                onClick={() => setList({ ...list, excluded: list.addresses.filter((x) => list.sent[x.id]).map((x) => x.id) })}
+              >
+                <Icon name="check" size={16} /> {t("sent.selectUnsent")}
+              </button>
+              <button
+                role="menuitem"
+                disabled={!sentCount}
+                onClick={() => confirm(t("sent.clearConfirm")) && setList({ ...list, sent: {} })}
+              >
+                <Icon name="refresh" size={16} /> {t("sent.clear")}
+              </button>
+              <hr />
               <button
                 role="menuitem"
                 onClick={() => (!list.addresses.length || confirm(t("list.demoConfirm"))) && update(demoAddresses(), [])}
@@ -161,6 +190,28 @@ export function RecipientList({ withoutAddress }: { withoutAddress: string[] }) 
               <span class="muted">· {onlyIssues ? t("list.showAll") : t("list.showIncomplete")}</span>
             </button>
           )}
+          {sentCount > 0 && (
+            <button type="button" class={`issue-filter sent-filter ${onlyUnsent ? "on" : ""}`} onClick={() => setOnlyUnsent(!onlyUnsent)}>
+              <Icon name="send" size={14} />
+              {t("sent.unsent", { n: rows.length - sentCount })}
+              <span class="muted">· {onlyUnsent ? t("list.showAll") : t("sent.showUnsent")}</span>
+            </button>
+          )}
+          <label class="sort-select">
+            <Icon name="sort" size={15} />
+            <select
+              value={settings.sort}
+              aria-label={t("sort.label")}
+              title={t("sort.hint")}
+              onChange={(e) => updateSettings({ sort: (e.target as HTMLSelectElement).value as SortKey })}
+            >
+              {SORT_KEYS.map((k) => (
+                <option key={k} value={k}>
+                  {t(`sort.${k}` as Key)}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
       )}
 
@@ -169,7 +220,7 @@ export function RecipientList({ withoutAddress }: { withoutAddress: string[] }) 
           {visible.map(({ a, lines, issues, dest }) => {
             const on = !excluded.has(a.id);
             return (
-              <li key={a.id} class={on ? "" : "off"}>
+              <li key={a.id} class={`${on ? "" : "off"} ${list.sent[a.id] ? "sent" : ""}`}>
                 <input type="checkbox" checked={on} onChange={() => toggle(a.id)} aria-label={lines[0] ?? ""} />
                 <button type="button" class="address" onClick={() => setEditing({ address: a, isNew: false })} title={t("list.edit")}>
                   <span class="addr-lines">
@@ -185,6 +236,11 @@ export function RecipientList({ withoutAddress }: { withoutAddress: string[] }) 
                         {flagEmoji(dest)}
                       </span>
                     )}
+                    {(a.alternatives?.length ?? 0) > 1 && (
+                      <span class="tag neutral" title={t("alt.tagTitle", { n: a.alternatives!.length })}>
+                        <Icon name="home" size={12} /> {a.alternatives![a.altIndex ?? 0]?.label}
+                      </span>
+                    )}
                     {a.edited && <span class="tag">{t("list.edited")}</span>}
                     {issues.length > 0 && (
                       <span class="tag warn" title={issues.map((i) => t(`issue.${i}` as Key)).join(", ")}>
@@ -193,6 +249,16 @@ export function RecipientList({ withoutAddress }: { withoutAddress: string[] }) 
                     )}
                     <Icon name="pencil" size={15} class="edit-icon" />
                   </span>
+                </button>
+                <button
+                  type="button"
+                  class={`sent-toggle ${list.sent[a.id] ? "on" : ""}`}
+                  onClick={() => toggleSent(a.id)}
+                  aria-pressed={!!list.sent[a.id]}
+                  title={list.sent[a.id] ? t("sent.unmark") : t("sent.mark")}
+                >
+                  <Icon name={list.sent[a.id] ? "check" : "send"} size={14} />
+                  {list.sent[a.id] && <span>{sentDate.format(new Date(list.sent[a.id]))}</span>}
                 </button>
               </li>
             );
