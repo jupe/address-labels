@@ -1,0 +1,130 @@
+# Issue triage agent. On every new issue, edit and comment it decides the
+# next step: ask for missing information, ask the owner to decide, or mark
+# the issue ready with an implementation plan. See .github/triage/.
+#
+# The model gets text only (no tools) and only proposes; apply.mjs enforces
+# the rules. Needs the secret COPILOT_PAT: a fine-grained token with the
+# "Copilot Requests" permission.
+name: Issue triage
+
+on:
+  issues:
+    types: [opened, edited, reopened]
+  issue_comment:
+    types: [created]
+  schedule:
+    # Daily: issues nobody has triaged yet, e.g. opened by automation.
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Issue number
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: triage-${{ github.event.issue.number || inputs.issue || 'daily' }}
+  cancel-in-progress: true
+
+jobs:
+  pick:
+    if: >-
+      github.repository == 'jupe/address-labels' &&
+      (github.event_name != 'issue_comment' ||
+       (!github.event.issue.pull_request && github.event.comment.user.type != 'Bot'))
+    runs-on: ubuntu-latest
+    permissions:
+      issues: read
+    outputs:
+      issues: ${{ steps.pick.outputs.issues }}
+    steps:
+      - id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number || inputs.issue }}
+        run: |
+          if [ -n "$ISSUE" ]; then
+            [[ "$ISSUE" =~ ^[0-9]+$ ]] || { echo "Not an issue number: $ISSUE"; exit 1; }
+            echo "issues=[$ISSUE]" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          list=$(gh issue list --state open --limit 100 --json number,labels --jq \
+            '[.[] | select([.labels[].name] | any(. == "needs-info" or . == "needs-decision" or . == "ready") | not) | .number] | .[:5]')
+          echo "issues=$list" >> "$GITHUB_OUTPUT"
+
+  triage:
+    needs: pick
+    if: needs.pick.outputs.issues != '' && needs.pick.outputs.issues != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    strategy:
+      max-parallel: 1
+      matrix:
+        issue: ${{ fromJSON(needs.pick.outputs.issues) }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Check the token
+        id: token
+        env:
+          COPILOT_PAT: ${{ secrets.COPILOT_PAT }}
+        run: |
+          if [ -z "$COPILOT_PAT" ]; then
+            echo "::warning::Secret COPILOT_PAT is not set; issue triage is skipped."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.token.outputs.ok == 'true'
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        if: steps.token.outputs.ok == 'true'
+        with:
+          node-version: 26
+
+      - name: Read the issue
+        id: ctx
+        if: steps.token.outputs.ok == 'true'
+        env:
+          ISSUE: ${{ matrix.issue }}
+          EVENT: ${{ github.event_name }}
+        run: node .github/triage/context.mjs
+
+      - name: Prepare instructions
+        if: steps.token.outputs.ok == 'true' && steps.ctx.outputs.skip != 'true'
+        env:
+          OWNER: ${{ github.repository_owner }}
+        run: sed "s/{{OWNER}}/$OWNER/g" .github/triage/instructions.md > system.txt
+
+      - name: Install Copilot CLI
+        if: steps.token.outputs.ok == 'true' && steps.ctx.outputs.skip != 'true'
+        run: npm install --global @github/copilot@1.0.120
+
+      - name: Ask the triage agent
+        id: ai
+        if: steps.token.outputs.ok == 'true' && steps.ctx.outputs.skip != 'true'
+        uses: actions/ai-inference@2c43c91ae16266ca159d311430343c67a5ffa222 # v3
+        with:
+          prompt-file: prompt.txt
+          system-prompt-file: system.txt
+          model: claude-sonnet-4.5
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_PAT }}
+
+      - name: Apply the decision
+        if: steps.token.outputs.ok == 'true' && steps.ctx.outputs.skip != 'true'
+        env:
+          CONTEXT_FILE: context.json
+          RESPONSE_FILE: ${{ steps.ai.outputs.response-file }}
+          OWNER: ${{ github.repository_owner }}
+        run: node .github/triage/apply.mjs
