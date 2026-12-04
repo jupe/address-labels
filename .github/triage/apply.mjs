@@ -58,6 +58,11 @@ if (SECRET_REQUEST.test(reply)) {
   decision = "needs-decision";
   reply = "The automated reply was withheld because it looked like a request for sensitive information.";
 }
+// Fixed text, not left to the model: issues are public.
+const privacy =
+  decision === "needs-info"
+    ? "\n\n> Please don't post real addresses, names or other personal data here; issues are public. Use an invented example instead."
+    : "";
 const mention = decision === "needs-decision" ? `\n\n@${owner} – your decision is needed to continue.` : "";
 const next =
   decision === "declined" ? "The owner closes the issue." : "Reply here to add information; the issue is looked at again after each reply.";
@@ -71,7 +76,7 @@ gh(
   "comment",
   String(now.number),
   "--body",
-  `<!-- triage-agent decision=${decision} basis=${basis} -->\n${reply}${mention}${footer}`,
+  `<!-- triage-agent decision=${decision} basis=${basis} -->\n${reply}${privacy}${mention}${footer}`,
 );
 setLabel(decision);
 
