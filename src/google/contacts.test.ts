@@ -22,12 +22,30 @@ describe("listLabels", () => {
       page++;
       const body =
         page === 1
-          ? { contactGroups: [{ resourceName: "contactGroups/starred", formattedName: "Tähdellä merkityt", groupType: "SYSTEM_CONTACT_GROUP", memberCount: 3 }, { resourceName: "contactGroups/chatBuddies", groupType: "SYSTEM_CONTACT_GROUP" }], nextPageToken: "p2" }
-          : { contactGroups: [{ resourceName: "contactGroups/abc", formattedName: "Joulukortit", groupType: "USER_CONTACT_GROUP", memberCount: 42 }] };
+          ? {
+              contactGroups: [
+                {
+                  resourceName: "contactGroups/starred",
+                  formattedName: "Tähdellä merkityt",
+                  groupType: "SYSTEM_CONTACT_GROUP",
+                  memberCount: 3,
+                },
+                { resourceName: "contactGroups/chatBuddies", groupType: "SYSTEM_CONTACT_GROUP" },
+              ],
+              nextPageToken: "p2",
+            }
+          : {
+              contactGroups: [
+                { resourceName: "contactGroups/abc", formattedName: "Joulukortit", groupType: "USER_CONTACT_GROUP", memberCount: 42 },
+              ],
+            };
       return new Response(JSON.stringify(body));
     }) as typeof fetch;
     const labels = await listLabels("T", f);
-    expect(labels.map((l) => [l.name, l.count])).toEqual([["Joulukortit", 42], ["Tähdellä merkityt", 3]]);
+    expect(labels.map((l) => [l.name, l.count])).toEqual([
+      ["Joulukortit", 42],
+      ["Tähdellä merkityt", 3],
+    ]);
   });
 
   it("maps 401 to AuthExpiredError", async () => {
@@ -50,7 +68,11 @@ describe("personToAddress", () => {
   });
 
   it("falls back to formattedValue when fields are empty", () => {
-    const a = personToAddress({ resourceName: "people/2", names: [{ displayName: "N" }], addresses: [{ formattedValue: "Jokukatu 5\n00500 Helsinki" }] })!;
+    const a = personToAddress({
+      resourceName: "people/2",
+      names: [{ displayName: "N" }],
+      addresses: [{ formattedValue: "Jokukatu 5\n00500 Helsinki" }],
+    })!;
     expect(formatAddress(a)).toEqual(["N", "Jokukatu 5", "00500 Helsinki"]);
   });
 
@@ -66,7 +88,9 @@ describe("fetchAddresses", () => {
       "contactGroups/b": { memberResourceNames: ["people/2", "people/3"] },
       "people:batchGet": {
         responses: [
-          { person: { resourceName: "people/1", names: [{ displayName: "Öljynen" }], addresses: [{ streetAddress: "K 1", city: "Oulu" }] } },
+          {
+            person: { resourceName: "people/1", names: [{ displayName: "Öljynen" }], addresses: [{ streetAddress: "K 1", city: "Oulu" }] },
+          },
           { person: { resourceName: "people/2", names: [{ displayName: "Aalto" }], addresses: [{ streetAddress: "K 2", city: "Turku" }] } },
           { person: { resourceName: "people/3", names: [{ displayName: "Ei Osoitetta" }] } },
         ],

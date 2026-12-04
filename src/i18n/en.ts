@@ -14,11 +14,13 @@ export const en = {
 
   "privacy.pill": "Your data stays on this computer",
   "privacy.title": "Your addresses never leave your computer",
-  "privacy.lead": "This app runs entirely in your browser. There is no server and nothing is collected – no analytics, no cookies, no tracking.",
+  "privacy.lead":
+    "This app runs entirely in your browser. There is no server and nothing is collected – no analytics, no cookies, no tracking.",
   "privacy.localTitle": "Stored only in this browser",
   "privacy.localText": "Your address list, label sheets and settings are saved in this browser's local storage on your own computer.",
   "privacy.googleTitle": "Read-only Google access",
-  "privacy.googleText": "Contacts go straight from Google to your browser. The app can't change them, and the sign-in expires after about an hour.",
+  "privacy.googleText":
+    "Contacts go straight from Google to your browser. The app can't change them, and the sign-in expires after about an hour.",
   "privacy.deleteTitle": "Delete at any time",
   "privacy.deleteText": "One click removes everything the app has saved in this browser.",
   "privacy.ok": "Got it",
@@ -46,7 +48,8 @@ export const en = {
   "source.file": "File",
   "source.paste": "Paste",
 
-  "google.setupIntro": "To read your Google contacts you need your own OAuth client ID (type “Web application”). It's free and takes a few minutes.",
+  "google.setupIntro":
+    "To read your Google contacts you need your own OAuth client ID (type “Web application”). It's free and takes a few minutes.",
   "google.setupLink": "Setup instructions",
   "google.clientIdLabel": "OAuth client ID",
   "google.clientIdInvalid": "A client ID looks like 123…-abc.apps.googleusercontent.com",
@@ -65,9 +68,13 @@ export const en = {
   "google.refresh": "Refresh labels",
   "google.disconnected": "Disconnected from Google.",
   "google.fetched": { one: "Fetched 1 address from {labels}.", other: "Fetched {n} addresses from {labels}." },
-  "google.replaceConfirm": "Replace the current list with the fetched addresses?\n\nOK = replace (addresses you added or edited are kept)\nCancel = add the new ones to the list",
+  "google.replaceConfirm":
+    "Replace the current list with the fetched addresses?\n\nOK = replace (addresses you added or edited are kept)\nCancel = add the new ones to the list",
   "google.added": { one: "Added 1 new address.", other: "Added {n} new addresses." },
-  "google.missing": { one: "1 contact has no postal address and was skipped", other: "{n} contacts have no postal address and were skipped" },
+  "google.missing": {
+    one: "1 contact has no postal address and was skipped",
+    other: "{n} contacts have no postal address and were skipped",
+  },
   "google.readonly": "Read-only – your contacts are never changed.",
 
   "file.drop": "Drop a file here",
@@ -77,14 +84,18 @@ export const en = {
   "file.template": "Download a template",
   "file.reading": "Reading…",
 
-  "paste.placeholder": "Paste cells from Excel or Google Sheets – or type addresses separated by an empty line:\n\nJane Smith\n12 High Street\nLONDON SW1A 1AA\n\nAnna Svensson\nStorgatan 5\n111 22 Stockholm\nSweden",
+  "paste.placeholder":
+    "Paste cells from Excel or Google Sheets – or type addresses separated by an empty line:\n\nJane Smith\n12 High Street\nLONDON SW1A 1AA\n\nAnna Svensson\nStorgatan 5\n111 22 Stockholm\nSweden",
   "paste.read": "Read addresses",
   "paste.added": { one: "Added 1 address – check it in the list.", other: "Added {n} addresses – check them in the list." },
   "paste.empty": "Nothing to read – paste or type some addresses first.",
   "paste.hint": "Tip: free text works too. Each address is a block of lines; leave an empty line between addresses.",
 
   "import.title": "Match the columns",
-  "import.intro": { one: "Found 1 row. Check which column is which – the guess is usually right.", other: "Found {n} rows. Check which column is which – the guess is usually right." },
+  "import.intro": {
+    one: "Found 1 row. Check which column is which – the guess is usually right.",
+    other: "Found {n} rows. Check which column is which – the guess is usually right.",
+  },
   "import.hasHeader": "First row contains column headings",
   "import.willImport": { one: "1 address will be imported", other: "{n} addresses will be imported" },
   "import.skipped": { one: "1 empty row skipped", other: "{n} empty rows skipped" },
@@ -162,7 +173,10 @@ export const en = {
   "sheet.deleteConfirm": "Delete the label sheet “{name}”?",
   "sheet.saved": "Label sheet “{name}” saved.",
   "sheet.imported": { one: "Imported 1 label sheet.", other: "Imported {n} label sheets." },
-  "sheet.importRejected": { one: "1 was rejected (invalid, or same id as a built-in sheet).", other: "{n} were rejected (invalid, or same id as a built-in sheet)." },
+  "sheet.importRejected": {
+    one: "1 was rejected (invalid, or same id as a built-in sheet).",
+    other: "{n} were rejected (invalid, or same id as a built-in sheet).",
+  },
   "sheet.importInvalid": "The file is not valid JSON.",
   "sheet.customSuffix": "(custom)",
   "sheet.newName": "My label sheet",
@@ -185,7 +199,8 @@ export const en = {
   "editor.paddingHint": "Distance from the label edge to the text",
   "editor.radius": "Corner radius",
   "editor.radiusHint": "Only used for the preview and outlines",
-  "editor.hint": "Measurements are usually printed on the pack or on the maker's website. If no margins are given, leave “centre” on. The preview updates as you type.",
+  "editor.hint":
+    "Measurements are usually printed on the pack or on the maker's website. If no margins are given, leave “centre” on. The preview updates as you type.",
   "editor.saveNew": "Save new sheet",
   "editor.saveChanges": "Save changes",
   "editor.finishFirst": "Save or cancel the sheet edit before printing.",
@@ -222,7 +237,8 @@ export const en = {
   "font.upload": "Use your own font…",
   "font.replace": "Change own font…",
   "font.remove": "Remove own font",
-  "font.hint": "The three standard fonts print Western European letters. Your own TrueType font (.ttf) prints every character it contains and is saved only in this browser.",
+  "font.hint":
+    "The three standard fonts print Western European letters. Your own TrueType font (.ttf) prints every character it contains and is saved only in this browser.",
   "font.loaded": "Font “{name}” is ready",
   "font.notTrueType": "Only TrueType fonts (.ttf) can be embedded in the PDF. OpenType/CFF and web fonts (.otf, .woff) don't work.",
   "font.unreadable": "That file could not be read as a font.",
@@ -239,7 +255,8 @@ export const en = {
   "opts.offsetY": "Shift Y",
   "opts.offsetXHint": "+ moves the print right",
   "opts.offsetYHint": "+ moves the print down",
-  "opts.alignmentHint": "Print the calibration page on plain paper and hold it against a label sheet in front of a light. Adjust if it's off.",
+  "opts.alignmentHint":
+    "Print the calibration page on plain paper and hold it against a label sheet in front of a light. Adjust if it's off.",
 
   "preview.labels": { one: "1 label", other: "{n} labels" },
   "preview.sheets": { one: "1 sheet", other: "{n} sheets" },
@@ -247,7 +264,10 @@ export const en = {
   "preview.prev": "Previous sheet",
   "preview.next": "Next sheet",
   "preview.clickHint": "Click a label to mark it as already used – addresses move on to the next free label.",
-  "preview.truncated": { one: "1 address doesn't fit completely – shorten it or pick a larger label.", other: "{n} addresses don't fit completely – shorten them or pick a larger label." },
+  "preview.truncated": {
+    one: "1 address doesn't fit completely – shorten it or pick a larger label.",
+    other: "{n} addresses don't fit completely – shorten them or pick a larger label.",
+  },
   "preview.usedTitle": "Label {n}: marked as used – click to free it",
   "preview.freeTitle": "Label {n} – click to mark it as used",
   "preview.aria": "Preview, sheet {page} of {pages}",
@@ -269,7 +289,10 @@ export const en = {
   "stamps.total": "Total",
   "stamps.split": "Separate Europe and the rest of the world",
   "stamps.currency": "Currency",
-  "stamps.unknown": { one: "1 recipient's country wasn't recognised – counted as rest of the world.", other: "{n} recipients' countries weren't recognised – counted as rest of the world." },
+  "stamps.unknown": {
+    one: "1 recipient's country wasn't recognised – counted as rest of the world.",
+    other: "{n} recipients' countries weren't recognised – counted as rest of the world.",
+  },
   "stamps.disclaimer": "Zones and prices vary by postal operator – check them before buying.",
   "stamps.byCountry": "By country",
   "stamps.details": "Prices, sheets & stock",

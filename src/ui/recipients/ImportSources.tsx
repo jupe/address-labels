@@ -11,7 +11,8 @@ import { Button } from "../kit";
 import { errorText, useApp } from "../state";
 import { csvHeaders } from "./headers";
 
-const ACCEPT = ".csv,.tsv,.txt,.xlsx,.xlsm,.ods,.xls,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.oasis.opendocument.spreadsheet";
+const ACCEPT =
+  ".csv,.tsv,.txt,.xlsx,.xlsm,.ods,.xls,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.oasis.opendocument.spreadsheet";
 
 export function FileSource({ onRows }: { onRows: (rows: Rows, source: string) => void }) {
   const { t, lang } = useI18n();
@@ -83,7 +84,13 @@ export function FileSource({ onRows }: { onRows: (rows: Rows, source: string) =>
   );
 }
 
-export function PasteSource({ onRows, onBlocks }: { onRows: (rows: Rows, source: string) => void; onBlocks: (addresses: Address[]) => void }) {
+export function PasteSource({
+  onRows,
+  onBlocks,
+}: {
+  onRows: (rows: Rows, source: string) => void;
+  onBlocks: (addresses: Address[]) => void;
+}) {
   const { t } = useI18n();
   const { notify, settings } = useApp();
   const [text, setText] = useState("");

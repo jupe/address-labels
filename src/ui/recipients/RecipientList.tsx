@@ -49,8 +49,10 @@ export function RecipientList({ withoutAddress }: { withoutAddress: string[] }) 
   const visible = rows.filter((r) => (!q || r.text.includes(q)) && (!onlyIssues || r.issues.length));
   const selected = list.addresses.length - list.addresses.filter((a) => excluded.has(a.id)).length;
 
-  const update = (addresses: Address[], ex = list.excluded) => setList({ addresses, excluded: ex.filter((id) => addresses.some((a) => a.id === id)) });
-  const toggle = (id: string) => setList({ ...list, excluded: excluded.has(id) ? list.excluded.filter((x) => x !== id) : [...list.excluded, id] });
+  const update = (addresses: Address[], ex = list.excluded) =>
+    setList({ addresses, excluded: ex.filter((id) => addresses.some((a) => a.id === id)) });
+  const toggle = (id: string) =>
+    setList({ ...list, excluded: excluded.has(id) ? list.excluded.filter((x) => x !== id) : [...list.excluded, id] });
   const setAll = (on: boolean) => setList({ ...list, excluded: on ? [] : list.addresses.map((a) => a.id) });
 
   function save(a: Address) {
@@ -58,9 +60,14 @@ export function RecipientList({ withoutAddress }: { withoutAddress: string[] }) 
       update([{ ...a, source: "manual" }, ...list.addresses]);
     } else {
       const before = list.addresses.find((x) => x.id === a.id);
-      const original = before?.original ?? (before && before.source !== "manual" ? (({ original: _o, ...rest }) => rest)(before) : undefined);
+      const original =
+        before?.original ?? (before && before.source !== "manual" ? (({ original: _o, ...rest }) => rest)(before) : undefined);
       const restored = !!original && !a.lines?.length && FIELDS.every((f) => (a[f] ?? "") === (original[f] ?? ""));
-      update(list.addresses.map((x) => (x.id === a.id ? { ...a, edited: a.source !== "manual" && !restored, original: restored ? undefined : original } : x)));
+      update(
+        list.addresses.map((x) =>
+          x.id === a.id ? { ...a, edited: a.source !== "manual" && !restored, original: restored ? undefined : original } : x,
+        ),
+      );
     }
     setEditing(null);
   }
@@ -84,7 +91,12 @@ export function RecipientList({ withoutAddress }: { withoutAddress: string[] }) 
       <div class="list-toolbar">
         <div class="search-box grow">
           <Icon name="search" size={16} />
-          <input type="search" placeholder={t("list.search")} value={query} onInput={(e) => setQuery((e.target as HTMLInputElement).value)} />
+          <input
+            type="search"
+            placeholder={t("list.search")}
+            value={query}
+            onInput={(e) => setQuery((e.target as HTMLInputElement).value)}
+          />
         </div>
         <Button icon="plus" onClick={() => setEditing({ address: emptyAddress({ id: newId("manual"), source: "manual" }), isNew: true })}>
           {t("list.add")}
@@ -96,14 +108,31 @@ export function RecipientList({ withoutAddress }: { withoutAddress: string[] }) 
               <button
                 role="menuitem"
                 disabled={!selected}
-                onClick={() => downloadText(exportCsv(list.addresses.filter((a) => !excluded.has(a.id)), csvHeaders(t)), `${t("recipients.title").toLowerCase()}-${timestamp()}.csv`, "text/csv;charset=utf-8")}
+                onClick={() =>
+                  downloadText(
+                    exportCsv(
+                      list.addresses.filter((a) => !excluded.has(a.id)),
+                      csvHeaders(t),
+                    ),
+                    `${t("recipients.title").toLowerCase()}-${timestamp()}.csv`,
+                    "text/csv;charset=utf-8",
+                  )
+                }
               >
                 <Icon name="download" size={16} /> {t("list.export")}
               </button>
-              <button role="menuitem" onClick={() => (!list.addresses.length || confirm(t("list.demoConfirm"))) && update(demoAddresses(), [])}>
+              <button
+                role="menuitem"
+                onClick={() => (!list.addresses.length || confirm(t("list.demoConfirm"))) && update(demoAddresses(), [])}
+              >
                 <Icon name="sparkle" size={16} /> {t("list.demo")}
               </button>
-              <button role="menuitem" class="danger" disabled={!list.addresses.length} onClick={() => confirm(t("list.clearConfirm")) && update([], [])}>
+              <button
+                role="menuitem"
+                class="danger"
+                disabled={!list.addresses.length}
+                onClick={() => confirm(t("list.clearConfirm")) && update([], [])}
+              >
                 <Icon name="trash" size={16} /> {t("list.clear")}
               </button>
             </div>
@@ -151,7 +180,11 @@ export function RecipientList({ withoutAddress }: { withoutAddress: string[] }) 
                     ))}
                   </span>
                   <span class="addr-meta">
-                    {dest && dest !== home && <span class="flag" title={dest}>{flagEmoji(dest)}</span>}
+                    {dest && dest !== home && (
+                      <span class="flag" title={dest}>
+                        {flagEmoji(dest)}
+                      </span>
+                    )}
                     {a.edited && <span class="tag">{t("list.edited")}</span>}
                     {issues.length > 0 && (
                       <span class="tag warn" title={issues.map((i) => t(`issue.${i}` as Key)).join(", ")}>
@@ -180,7 +213,9 @@ export function RecipientList({ withoutAddress }: { withoutAddress: string[] }) 
         <AddressDialog
           address={editing.address}
           isNew={editing.isNew}
-          original={editing.address.edited && editing.address.source === "google" ? (editing.address.original as Address | undefined) : null}
+          original={
+            editing.address.edited && editing.address.source === "google" ? (editing.address.original as Address | undefined) : null
+          }
           homeCountry={home}
           onSave={save}
           onDelete={() => remove(editing.address.id)}

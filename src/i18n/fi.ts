@@ -13,11 +13,13 @@ export const fi: Messages = {
 
   "privacy.pill": "Tietosi pysyvät tällä koneella",
   "privacy.title": "Osoitteet eivät koskaan lähde koneeltasi",
-  "privacy.lead": "Sovellus toimii kokonaan selaimessasi. Palvelinta ei ole eikä mitään kerätä – ei analytiikkaa, ei evästeitä, ei seurantaa.",
+  "privacy.lead":
+    "Sovellus toimii kokonaan selaimessasi. Palvelinta ei ole eikä mitään kerätä – ei analytiikkaa, ei evästeitä, ei seurantaa.",
   "privacy.localTitle": "Tallessa vain tässä selaimessa",
   "privacy.localText": "Osoitelista, tarra-arkit ja asetukset tallentuvat tämän selaimen paikalliseen muistiin omalla koneellasi.",
   "privacy.googleTitle": "Googleen vain lukuoikeus",
-  "privacy.googleText": "Yhteystiedot tulevat Googlesta suoraan selaimeesi. Sovellus ei voi muuttaa niitä, ja kirjautuminen vanhenee noin tunnissa.",
+  "privacy.googleText":
+    "Yhteystiedot tulevat Googlesta suoraan selaimeesi. Sovellus ei voi muuttaa niitä, ja kirjautuminen vanhenee noin tunnissa.",
   "privacy.deleteTitle": "Poista milloin vain",
   "privacy.deleteText": "Yhdellä painalluksella poistat kaiken, mitä sovellus on tallentanut tähän selaimeen.",
   "privacy.ok": "Selvä",
@@ -45,7 +47,8 @@ export const fi: Messages = {
   "source.file": "Tiedosto",
   "source.paste": "Liitä",
 
-  "google.setupIntro": "Google-yhteystietojen lukemiseen tarvitaan oma OAuth-asiakastunnus (tyyppi ”Web application”). Se on ilmainen ja hoituu muutamassa minuutissa.",
+  "google.setupIntro":
+    "Google-yhteystietojen lukemiseen tarvitaan oma OAuth-asiakastunnus (tyyppi ”Web application”). Se on ilmainen ja hoituu muutamassa minuutissa.",
   "google.setupLink": "Ohjeet",
   "google.clientIdLabel": "OAuth-asiakastunnus",
   "google.clientIdInvalid": "Tunnus on muotoa 123…-abc.apps.googleusercontent.com",
@@ -64,9 +67,13 @@ export const fi: Messages = {
   "google.refresh": "Päivitä tunnisteet",
   "google.disconnected": "Google-yhteys katkaistu.",
   "google.fetched": { one: "Haettiin 1 osoite tunnisteilta {labels}.", other: "Haettiin {n} osoitetta tunnisteilta {labels}." },
-  "google.replaceConfirm": "Korvataanko nykyinen lista haetuilla osoitteilla?\n\nOK = korvaa (itse lisätyt ja muokatut osoitteet säilyvät)\nPeruuta = lisää uudet listan perään",
+  "google.replaceConfirm":
+    "Korvataanko nykyinen lista haetuilla osoitteilla?\n\nOK = korvaa (itse lisätyt ja muokatut osoitteet säilyvät)\nPeruuta = lisää uudet listan perään",
   "google.added": { one: "Lisättiin 1 uusi osoite.", other: "Lisättiin {n} uutta osoitetta." },
-  "google.missing": { one: "1 henkilöltä puuttuu postiosoite, joten hänet ohitettiin", other: "{n} henkilöltä puuttuu postiosoite, joten heidät ohitettiin" },
+  "google.missing": {
+    one: "1 henkilöltä puuttuu postiosoite, joten hänet ohitettiin",
+    other: "{n} henkilöltä puuttuu postiosoite, joten heidät ohitettiin",
+  },
   "google.readonly": "Vain luku – yhteystietojasi ei muuteta.",
 
   "file.drop": "Pudota tiedosto tähän",
@@ -76,14 +83,18 @@ export const fi: Messages = {
   "file.template": "Lataa mallipohja",
   "file.reading": "Luetaan…",
 
-  "paste.placeholder": "Liitä solut Excelistä tai Google Sheetsistä – tai kirjoita osoitteet tyhjällä rivillä erotettuina:\n\nMatti Meikäläinen\nEsimerkkikatu 1 A 2\n00100 Helsinki\n\nAnna Svensson\nStorgatan 5\n111 22 Stockholm\nRuotsi",
+  "paste.placeholder":
+    "Liitä solut Excelistä tai Google Sheetsistä – tai kirjoita osoitteet tyhjällä rivillä erotettuina:\n\nMatti Meikäläinen\nEsimerkkikatu 1 A 2\n00100 Helsinki\n\nAnna Svensson\nStorgatan 5\n111 22 Stockholm\nRuotsi",
   "paste.read": "Lue osoitteet",
   "paste.added": { one: "Lisättiin 1 osoite – tarkista se listalta.", other: "Lisättiin {n} osoitetta – tarkista ne listalta." },
   "paste.empty": "Ei luettavaa – liitä tai kirjoita ensin osoitteita.",
   "paste.hint": "Vinkki: myös vapaa teksti käy. Kukin osoite on oma rivikokonaisuutensa; jätä osoitteiden väliin tyhjä rivi.",
 
   "import.title": "Sarakkeiden tunnistus",
-  "import.intro": { one: "Löytyi 1 rivi. Tarkista, mikä sarake on mikäkin – arvaus osuu yleensä oikeaan.", other: "Löytyi {n} riviä. Tarkista, mikä sarake on mikäkin – arvaus osuu yleensä oikeaan." },
+  "import.intro": {
+    one: "Löytyi 1 rivi. Tarkista, mikä sarake on mikäkin – arvaus osuu yleensä oikeaan.",
+    other: "Löytyi {n} riviä. Tarkista, mikä sarake on mikäkin – arvaus osuu yleensä oikeaan.",
+  },
   "import.hasHeader": "Ensimmäisellä rivillä on sarakeotsikot",
   "import.willImport": { one: "Tuodaan 1 osoite", other: "Tuodaan {n} osoitetta" },
   "import.skipped": { one: "1 tyhjä rivi ohitetaan", other: "{n} tyhjää riviä ohitetaan" },
@@ -161,7 +172,10 @@ export const fi: Messages = {
   "sheet.deleteConfirm": "Poistetaanko tarra-arkki ”{name}”?",
   "sheet.saved": "Tarra-arkki ”{name}” tallennettu.",
   "sheet.imported": { one: "Tuotiin 1 tarra-arkki.", other: "Tuotiin {n} tarra-arkkia." },
-  "sheet.importRejected": { one: "1 hylättiin (virheellinen tai sama tunnus kuin valmiilla arkilla).", other: "{n} hylättiin (virheellisiä tai sama tunnus kuin valmiilla arkilla)." },
+  "sheet.importRejected": {
+    one: "1 hylättiin (virheellinen tai sama tunnus kuin valmiilla arkilla).",
+    other: "{n} hylättiin (virheellisiä tai sama tunnus kuin valmiilla arkilla).",
+  },
   "sheet.importInvalid": "Tiedosto ei ole kelvollista JSONia.",
   "sheet.customSuffix": "(oma)",
   "sheet.newName": "Oma tarra-arkki",
@@ -184,7 +198,8 @@ export const fi: Messages = {
   "editor.paddingHint": "Etäisyys tarran reunasta tekstiin",
   "editor.radius": "Kulmapyöristys",
   "editor.radiusHint": "Vain esikatseluun ja reunaviivoihin",
-  "editor.hint": "Mitat löytyvät yleensä pakkauksesta tai valmistajan sivuilta. Jos marginaaleja ei ole ilmoitettu, jätä ”keskitä” päälle. Esikatselu päivittyy kirjoittaessa.",
+  "editor.hint":
+    "Mitat löytyvät yleensä pakkauksesta tai valmistajan sivuilta. Jos marginaaleja ei ole ilmoitettu, jätä ”keskitä” päälle. Esikatselu päivittyy kirjoittaessa.",
   "editor.saveNew": "Tallenna uusi arkki",
   "editor.saveChanges": "Tallenna muutokset",
   "editor.finishFirst": "Tallenna tai peru arkin muokkaus ennen tulostusta.",
@@ -221,7 +236,8 @@ export const fi: Messages = {
   "font.upload": "Käytä omaa fonttia…",
   "font.replace": "Vaihda omaa fonttia…",
   "font.remove": "Poista oma fontti",
-  "font.hint": "Kolme vakiofonttia tulostavat länsieurooppalaiset kirjaimet. Oma TrueType-fontti (.ttf) tulostaa kaikki siinä olevat merkit ja tallentuu vain tähän selaimeen.",
+  "font.hint":
+    "Kolme vakiofonttia tulostavat länsieurooppalaiset kirjaimet. Oma TrueType-fontti (.ttf) tulostaa kaikki siinä olevat merkit ja tallentuu vain tähän selaimeen.",
   "font.loaded": "Fontti ”{name}” on käytössä",
   "font.notTrueType": "PDF:ään voi upottaa vain TrueType-fontteja (.ttf). OpenType/CFF- ja verkkofontit (.otf, .woff) eivät toimi.",
   "font.unreadable": "Tiedostoa ei voitu lukea fonttina.",
@@ -238,7 +254,8 @@ export const fi: Messages = {
   "opts.offsetY": "Siirto Y",
   "opts.offsetXHint": "+ siirtää tulostetta oikealle",
   "opts.offsetYHint": "+ siirtää tulostetta alas",
-  "opts.alignmentHint": "Tulosta kalibrointisivu tavalliselle paperille ja pidä sitä tarra-arkin päällä valoa vasten. Korjaa siirrolla, jos kohdistus heittää.",
+  "opts.alignmentHint":
+    "Tulosta kalibrointisivu tavalliselle paperille ja pidä sitä tarra-arkin päällä valoa vasten. Korjaa siirrolla, jos kohdistus heittää.",
 
   "preview.labels": { one: "1 tarra", other: "{n} tarraa" },
   "preview.sheets": { one: "1 arkki", other: "{n} arkkia" },
@@ -246,7 +263,10 @@ export const fi: Messages = {
   "preview.prev": "Edellinen arkki",
   "preview.next": "Seuraava arkki",
   "preview.clickHint": "Klikkaa tarraa merkitäksesi sen jo käytetyksi – osoitteet siirtyvät seuraaviin vapaisiin.",
-  "preview.truncated": { one: "1 osoite ei mahdu kokonaan – lyhennä sitä tai valitse isompi tarra.", other: "{n} osoitetta ei mahdu kokonaan – lyhennä niitä tai valitse isompi tarra." },
+  "preview.truncated": {
+    one: "1 osoite ei mahdu kokonaan – lyhennä sitä tai valitse isompi tarra.",
+    other: "{n} osoitetta ei mahdu kokonaan – lyhennä niitä tai valitse isompi tarra.",
+  },
   "preview.usedTitle": "Tarra {n}: merkitty käytetyksi – klikkaa vapauttaaksesi",
   "preview.freeTitle": "Tarra {n} – klikkaa merkitäksesi käytetyksi",
   "preview.aria": "Esikatselu, arkki {page}/{pages}",
@@ -268,7 +288,10 @@ export const fi: Messages = {
   "stamps.total": "Yhteensä",
   "stamps.split": "Erottele Eurooppa ja muu maailma",
   "stamps.currency": "Valuutta",
-  "stamps.unknown": { one: "1 vastaanottajan maata ei tunnistettu – laskettu muuhun maailmaan.", other: "{n} vastaanottajan maata ei tunnistettu – laskettu muuhun maailmaan." },
+  "stamps.unknown": {
+    one: "1 vastaanottajan maata ei tunnistettu – laskettu muuhun maailmaan.",
+    other: "{n} vastaanottajan maata ei tunnistettu – laskettu muuhun maailmaan.",
+  },
   "stamps.disclaimer": "Vyöhykkeet ja hinnat vaihtelevat postiyhtiöittäin – tarkista ne ennen ostamista.",
   "stamps.byCountry": "Maittain",
   "stamps.details": "Hinnat, arkit ja varasto",

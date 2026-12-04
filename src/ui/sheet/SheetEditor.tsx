@@ -64,16 +64,36 @@ export function SheetEditor({
         <NumField label={t("editor.hGap")} value={draft.hGap ?? 0} suffix="mm" onChange={(v) => set({ hGap: v ?? 0 })} />
         <NumField label={t("editor.vGap")} value={draft.vGap ?? 0} suffix="mm" onChange={(v) => set({ vGap: v ?? 0 })} />
         <div class="field-pair">
-          <NumField label={t("editor.left")} value={autoLeft ? round(marginLeft(draft)) : draft.marginLeft} suffix="mm" disabled={autoLeft} onChange={(v) => set({ marginLeft: v })} />
+          <NumField
+            label={t("editor.left")}
+            value={autoLeft ? round(marginLeft(draft)) : draft.marginLeft}
+            suffix="mm"
+            disabled={autoLeft}
+            onChange={(v) => set({ marginLeft: v })}
+          />
           <label class="check small">
-            <input type="checkbox" checked={autoLeft} onChange={(e) => set({ marginLeft: (e.target as HTMLInputElement).checked ? null : round(marginLeft(draft)) })} />
+            <input
+              type="checkbox"
+              checked={autoLeft}
+              onChange={(e) => set({ marginLeft: (e.target as HTMLInputElement).checked ? null : round(marginLeft(draft)) })}
+            />
             {t("editor.center")}
           </label>
         </div>
         <div class="field-pair">
-          <NumField label={t("editor.top")} value={autoTop ? round(marginTop(draft)) : draft.marginTop} suffix="mm" disabled={autoTop} onChange={(v) => set({ marginTop: v })} />
+          <NumField
+            label={t("editor.top")}
+            value={autoTop ? round(marginTop(draft)) : draft.marginTop}
+            suffix="mm"
+            disabled={autoTop}
+            onChange={(v) => set({ marginTop: v })}
+          />
           <label class="check small">
-            <input type="checkbox" checked={autoTop} onChange={(e) => set({ marginTop: (e.target as HTMLInputElement).checked ? null : round(marginTop(draft)) })} />
+            <input
+              type="checkbox"
+              checked={autoTop}
+              onChange={(e) => set({ marginTop: (e.target as HTMLInputElement).checked ? null : round(marginTop(draft)) })}
+            />
             {t("editor.center")}
           </label>
         </div>
@@ -81,8 +101,20 @@ export function SheetEditor({
 
       <fieldset>
         <legend>{t("editor.text")}</legend>
-        <NumField label={t("editor.padding")} value={draft.padding ?? DEFAULT_PADDING} suffix="mm" hint={t("editor.paddingHint")} onChange={(v) => set({ padding: v ?? 0 })} />
-        <NumField label={t("editor.radius")} value={draft.cornerRadius ?? 0} suffix="mm" hint={t("editor.radiusHint")} onChange={(v) => set({ cornerRadius: v ?? 0 })} />
+        <NumField
+          label={t("editor.padding")}
+          value={draft.padding ?? DEFAULT_PADDING}
+          suffix="mm"
+          hint={t("editor.paddingHint")}
+          onChange={(v) => set({ padding: v ?? 0 })}
+        />
+        <NumField
+          label={t("editor.radius")}
+          value={draft.cornerRadius ?? 0}
+          suffix="mm"
+          hint={t("editor.radiusHint")}
+          onChange={(v) => set({ cornerRadius: v ?? 0 })}
+        />
       </fieldset>
 
       <p class="hint">{t("editor.hint")}</p>

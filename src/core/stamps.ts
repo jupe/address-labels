@@ -33,7 +33,20 @@ export function defaultStampSettings(currency = "EUR"): StampSettings {
 }
 
 const CURRENCY: Record<string, string> = {
-  US: "USD", GB: "GBP", SE: "SEK", NO: "NOK", DK: "DKK", CH: "CHF", PL: "PLN", CZ: "CZK", HU: "HUF", BR: "BRL", CA: "CAD", AU: "AUD", JP: "JPY", IS: "ISK",
+  US: "USD",
+  GB: "GBP",
+  SE: "SEK",
+  NO: "NOK",
+  DK: "DKK",
+  CH: "CHF",
+  PL: "PLN",
+  CZ: "CZK",
+  HU: "HUF",
+  BR: "BRL",
+  CA: "CAD",
+  AU: "AUD",
+  JP: "JPY",
+  IS: "ISK",
 };
 export function currencyFor(homeCountry: string): string {
   return CURRENCY[homeCountry.toUpperCase()] ?? "EUR";

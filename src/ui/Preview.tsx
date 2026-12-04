@@ -5,7 +5,17 @@ import { useI18n } from "../i18n";
 import { Button } from "./kit";
 
 /** SVG drawing of the sheet in true millimetres, from the same plan as the PDF. */
-export function Preview({ layout, pages, options, onToggleUsed }: { layout: Layout; pages: PagePlan[]; options: RenderOptions; onToggleUsed: (index: number) => void }) {
+export function Preview({
+  layout,
+  pages,
+  options,
+  onToggleUsed,
+}: {
+  layout: Layout;
+  pages: PagePlan[];
+  options: RenderOptions;
+  onToggleUsed: (index: number) => void;
+}) {
   const { t } = useI18n();
   const [page, setPage] = useState(0);
   useEffect(() => {
@@ -54,9 +64,23 @@ export function Preview({ layout, pages, options, onToggleUsed }: { layout: Layo
       </div>
       {pages.length > 1 && (
         <div class="pager">
-          <Button variant="ghost" size="sm" icon="chevronLeft" disabled={page === 0} onClick={() => setPage(page - 1)} aria-label={t("preview.prev")} />
+          <Button
+            variant="ghost"
+            size="sm"
+            icon="chevronLeft"
+            disabled={page === 0}
+            onClick={() => setPage(page - 1)}
+            aria-label={t("preview.prev")}
+          />
           <span>{t("preview.page", { page: page + 1, pages: pages.length })}</span>
-          <Button variant="ghost" size="sm" icon="chevronRight" disabled={page >= pages.length - 1} onClick={() => setPage(page + 1)} aria-label={t("preview.next")} />
+          <Button
+            variant="ghost"
+            size="sm"
+            icon="chevronRight"
+            disabled={page >= pages.length - 1}
+            onClick={() => setPage(page + 1)}
+            aria-label={t("preview.next")}
+          />
         </div>
       )}
     </div>

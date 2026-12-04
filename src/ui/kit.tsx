@@ -23,7 +23,13 @@ export function Card({
     <section class={`card ${cls}`}>
       <header class="card-head">
         <h2>
-          {step != null ? <span class="step">{step}</span> : icon ? <span class="step icon-step"><Icon name={icon} size={14} /></span> : null}
+          {step != null ? (
+            <span class="step">{step}</span>
+          ) : icon ? (
+            <span class="step icon-step">
+              <Icon name={icon} size={14} />
+            </span>
+          ) : null}
           {title}
         </h2>
         {actions && <div class="card-actions">{actions}</div>}
@@ -108,7 +114,17 @@ export function Dialog({
   );
 }
 
-export function Field({ label, hint, children, class: cls = "" }: { label: ComponentChildren; hint?: ComponentChildren; children: ComponentChildren; class?: string }) {
+export function Field({
+  label,
+  hint,
+  children,
+  class: cls = "",
+}: {
+  label: ComponentChildren;
+  hint?: ComponentChildren;
+  children: ComponentChildren;
+  class?: string;
+}) {
   return (
     <label class={`field ${cls}`}>
       <span class="field-label">{label}</span>
@@ -150,7 +166,8 @@ export function NumField({ label, value, onChange, suffix, placeholder, integer,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value, num]);
   const parsed = parseNum(text);
-  const invalid = Number.isNaN(parsed) || (integer && parsed != null && !Number.isInteger(parsed)) || (min != null && parsed != null && parsed < min);
+  const invalid =
+    Number.isNaN(parsed) || (integer && parsed != null && !Number.isInteger(parsed)) || (min != null && parsed != null && parsed < min);
   return (
     <label class={`field num${invalid ? " invalid" : ""}`} title={hint}>
       <span class="field-label">{label}</span>
@@ -176,11 +193,26 @@ export function NumField({ label, value, onChange, suffix, placeholder, integer,
   );
 }
 
-export function Tabs<K extends string>({ tabs, value, onChange }: { tabs: { key: K; label: string; icon?: IconName }[]; value: K; onChange: (k: K) => void }) {
+export function Tabs<K extends string>({
+  tabs,
+  value,
+  onChange,
+}: {
+  tabs: { key: K; label: string; icon?: IconName }[];
+  value: K;
+  onChange: (k: K) => void;
+}) {
   return (
     <div class="tabs" role="tablist">
       {tabs.map((t) => (
-        <button key={t.key} role="tab" type="button" aria-selected={value === t.key} class={`tab ${value === t.key ? "active" : ""}`} onClick={() => onChange(t.key)}>
+        <button
+          key={t.key}
+          role="tab"
+          type="button"
+          aria-selected={value === t.key}
+          class={`tab ${value === t.key ? "active" : ""}`}
+          onClick={() => onChange(t.key)}
+        >
           {t.icon && <Icon name={t.icon} size={16} />}
           <span>{t.label}</span>
         </button>
@@ -189,7 +221,17 @@ export function Tabs<K extends string>({ tabs, value, onChange }: { tabs: { key:
   );
 }
 
-export function Disclosure({ title, icon, children, defaultOpen = false }: { title: ComponentChildren; icon?: IconName; children: ComponentChildren; defaultOpen?: boolean }) {
+export function Disclosure({
+  title,
+  icon,
+  children,
+  defaultOpen = false,
+}: {
+  title: ComponentChildren;
+  icon?: IconName;
+  children: ComponentChildren;
+  defaultOpen?: boolean;
+}) {
   const [open, setOpen] = useState(defaultOpen);
   return (
     <div class={`disclosure ${open ? "open" : ""}`}>
@@ -203,7 +245,17 @@ export function Disclosure({ title, icon, children, defaultOpen = false }: { tit
   );
 }
 
-export function Toggle({ checked, onChange, children, title }: { checked: boolean; onChange: (v: boolean) => void; children: ComponentChildren; title?: string }) {
+export function Toggle({
+  checked,
+  onChange,
+  children,
+  title,
+}: {
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  children: ComponentChildren;
+  title?: string;
+}) {
   return (
     <label class="toggle" title={title}>
       <input type="checkbox" role="switch" checked={checked} onChange={(e) => onChange((e.target as HTMLInputElement).checked)} />

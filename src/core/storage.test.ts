@@ -4,7 +4,12 @@ import * as S from "./storage";
 
 function fakeStore() {
   const m = new Map<string, string>();
-  return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k), m };
+  return {
+    getItem: (k: string) => m.get(k) ?? null,
+    setItem: (k: string, v: string) => void m.set(k, v),
+    removeItem: (k: string) => void m.delete(k),
+    m,
+  };
 }
 
 const custom: Layout = { id: "oma", name: "Oma", page: "A4", cols: 2, rows: 5, labelWidth: 100, labelHeight: 50 };
@@ -61,7 +66,13 @@ describe("storage", () => {
 
   it("uses locale defaults and clears everything", () => {
     const s = S.loadSettings({ homeCountry: "DE", currency: "EUR", layoutId: "avery-l7160" });
-    expect([s.options.homeCountry, s.layoutId, s.lang, s.privacyAck, s.stamps.zones.domestic.perItem]).toEqual(["DE", "avery-l7160", null, false, 1]);
+    expect([s.options.homeCountry, s.layoutId, s.lang, s.privacyAck, s.stamps.zones.domestic.perItem]).toEqual([
+      "DE",
+      "avery-l7160",
+      null,
+      false,
+      1,
+    ]);
     S.saveSettings({ ...s, privacyAck: true });
     S.saveList({ addresses: [], excluded: [] });
     expect(st.m.size).toBe(2);

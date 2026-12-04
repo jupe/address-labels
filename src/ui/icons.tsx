@@ -5,8 +5,10 @@ const paths = {
   shield: "M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z M9 12l2 2 4-4",
   lock: "M6 11h12v9H6z M8 11V8a4 4 0 018 0v3",
   globe: "M12 3a9 9 0 100 18 9 9 0 000-18z M3 12h18 M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z",
-  users: "M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7z M2.5 20c.5-3.5 3-5.5 6.5-5.5s6 2 6.5 5.5 M16 4.5a3.5 3.5 0 010 6.5 M18 14.8c2 .6 3.2 2.4 3.5 5.2",
-  contacts: "M5 3h12a2 2 0 012 2v14a2 2 0 01-2 2H5z M12 11a2.5 2.5 0 100-5 2.5 2.5 0 000 5z M8 17c.5-2 2-3 4-3s3.5 1 4 3 M3 7h2 M3 12h2 M3 17h2",
+  users:
+    "M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7z M2.5 20c.5-3.5 3-5.5 6.5-5.5s6 2 6.5 5.5 M16 4.5a3.5 3.5 0 010 6.5 M18 14.8c2 .6 3.2 2.4 3.5 5.2",
+  contacts:
+    "M5 3h12a2 2 0 012 2v14a2 2 0 01-2 2H5z M12 11a2.5 2.5 0 100-5 2.5 2.5 0 000 5z M8 17c.5-2 2-3 4-3s3.5 1 4 3 M3 7h2 M3 12h2 M3 17h2",
   file: "M14 3H6v18h12V7z M14 3v4h4 M9 13h6 M9 17h6",
   upload: "M12 16V4 M7 9l5-5 5 5 M4 16v4h16v-4",
   clipboard: "M9 4h6v3H9z M9 5H6v16h12V5h-3 M9 12h6 M9 16h4",
@@ -39,7 +41,12 @@ const paths = {
 
 export type IconName = keyof typeof paths;
 
-export function Icon({ name, size = 18, class: cls = "", ...rest }: { name: IconName; size?: number; class?: string } & Omit<SVGAttributes<SVGSVGElement>, "name" | "size" | "class">) {
+export function Icon({
+  name,
+  size = 18,
+  class: cls = "",
+  ...rest
+}: { name: IconName; size?: number; class?: string } & Omit<SVGAttributes<SVGSVGElement>, "name" | "size" | "class">) {
   return (
     <svg
       class={`icon ${cls}`}

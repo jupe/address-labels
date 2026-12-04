@@ -13,11 +13,14 @@ export const de: Messages = {
 
   "privacy.pill": "Ihre Daten bleiben auf diesem Computer",
   "privacy.title": "Ihre Adressen verlassen nie Ihren Computer",
-  "privacy.lead": "Diese App läuft vollständig in Ihrem Browser. Es gibt keinen Server und es wird nichts gesammelt – keine Analyse, keine Cookies, kein Tracking.",
+  "privacy.lead":
+    "Diese App läuft vollständig in Ihrem Browser. Es gibt keinen Server und es wird nichts gesammelt – keine Analyse, keine Cookies, kein Tracking.",
   "privacy.localTitle": "Nur in diesem Browser gespeichert",
-  "privacy.localText": "Adressliste, Etikettenbögen und Einstellungen werden im lokalen Speicher dieses Browsers auf Ihrem eigenen Computer abgelegt.",
+  "privacy.localText":
+    "Adressliste, Etikettenbögen und Einstellungen werden im lokalen Speicher dieses Browsers auf Ihrem eigenen Computer abgelegt.",
   "privacy.googleTitle": "Google nur mit Lesezugriff",
-  "privacy.googleText": "Kontakte gehen direkt von Google in Ihren Browser. Die App kann sie nicht ändern, und die Anmeldung läuft nach etwa einer Stunde ab.",
+  "privacy.googleText":
+    "Kontakte gehen direkt von Google in Ihren Browser. Die App kann sie nicht ändern, und die Anmeldung läuft nach etwa einer Stunde ab.",
   "privacy.deleteTitle": "Jederzeit löschen",
   "privacy.deleteText": "Ein Klick entfernt alles, was die App in diesem Browser gespeichert hat.",
   "privacy.ok": "Verstanden",
@@ -45,7 +48,8 @@ export const de: Messages = {
   "source.file": "Datei",
   "source.paste": "Einfügen",
 
-  "google.setupIntro": "Zum Lesen Ihrer Google-Kontakte brauchen Sie eine eigene OAuth-Client-ID (Typ „Webanwendung“). Sie ist kostenlos und in wenigen Minuten eingerichtet.",
+  "google.setupIntro":
+    "Zum Lesen Ihrer Google-Kontakte brauchen Sie eine eigene OAuth-Client-ID (Typ „Webanwendung“). Sie ist kostenlos und in wenigen Minuten eingerichtet.",
   "google.setupLink": "Anleitung",
   "google.clientIdLabel": "OAuth-Client-ID",
   "google.clientIdInvalid": "Eine Client-ID sieht so aus: 123…-abc.apps.googleusercontent.com",
@@ -64,9 +68,13 @@ export const de: Messages = {
   "google.refresh": "Labels aktualisieren",
   "google.disconnected": "Verbindung zu Google getrennt.",
   "google.fetched": { one: "1 Adresse aus {labels} abgerufen.", other: "{n} Adressen aus {labels} abgerufen." },
-  "google.replaceConfirm": "Die aktuelle Liste durch die abgerufenen Adressen ersetzen?\n\nOK = ersetzen (selbst hinzugefügte und bearbeitete Adressen bleiben erhalten)\nAbbrechen = neue Adressen an die Liste anhängen",
+  "google.replaceConfirm":
+    "Die aktuelle Liste durch die abgerufenen Adressen ersetzen?\n\nOK = ersetzen (selbst hinzugefügte und bearbeitete Adressen bleiben erhalten)\nAbbrechen = neue Adressen an die Liste anhängen",
   "google.added": { one: "1 neue Adresse hinzugefügt.", other: "{n} neue Adressen hinzugefügt." },
-  "google.missing": { one: "1 Kontakt hat keine Postanschrift und wurde übersprungen", other: "{n} Kontakte haben keine Postanschrift und wurden übersprungen" },
+  "google.missing": {
+    one: "1 Kontakt hat keine Postanschrift und wurde übersprungen",
+    other: "{n} Kontakte haben keine Postanschrift und wurden übersprungen",
+  },
   "google.readonly": "Nur Lesezugriff – Ihre Kontakte werden nie geändert.",
 
   "file.drop": "Datei hierher ziehen",
@@ -76,14 +84,21 @@ export const de: Messages = {
   "file.template": "Vorlage herunterladen",
   "file.reading": "Wird gelesen…",
 
-  "paste.placeholder": "Zellen aus Excel oder Google Tabellen einfügen – oder Adressen durch eine Leerzeile getrennt eingeben:\n\nErika Mustermann\nHauptstraße 1\n10115 Berlin\n\nAnna Svensson\nStorgatan 5\n111 22 Stockholm\nSchweden",
+  "paste.placeholder":
+    "Zellen aus Excel oder Google Tabellen einfügen – oder Adressen durch eine Leerzeile getrennt eingeben:\n\nErika Mustermann\nHauptstraße 1\n10115 Berlin\n\nAnna Svensson\nStorgatan 5\n111 22 Stockholm\nSchweden",
   "paste.read": "Adressen übernehmen",
-  "paste.added": { one: "1 Adresse hinzugefügt – bitte in der Liste prüfen.", other: "{n} Adressen hinzugefügt – bitte in der Liste prüfen." },
+  "paste.added": {
+    one: "1 Adresse hinzugefügt – bitte in der Liste prüfen.",
+    other: "{n} Adressen hinzugefügt – bitte in der Liste prüfen.",
+  },
   "paste.empty": "Nichts zu lesen – bitte zuerst Adressen einfügen oder eingeben.",
   "paste.hint": "Tipp: Auch freier Text funktioniert. Jede Adresse ist ein Block aus Zeilen; zwischen Adressen eine Leerzeile lassen.",
 
   "import.title": "Spalten zuordnen",
-  "import.intro": { one: "1 Zeile gefunden. Prüfen Sie, welche Spalte was enthält – die Vermutung stimmt meistens.", other: "{n} Zeilen gefunden. Prüfen Sie, welche Spalte was enthält – die Vermutung stimmt meistens." },
+  "import.intro": {
+    one: "1 Zeile gefunden. Prüfen Sie, welche Spalte was enthält – die Vermutung stimmt meistens.",
+    other: "{n} Zeilen gefunden. Prüfen Sie, welche Spalte was enthält – die Vermutung stimmt meistens.",
+  },
   "import.hasHeader": "Erste Zeile enthält Spaltenüberschriften",
   "import.willImport": { one: "1 Adresse wird importiert", other: "{n} Adressen werden importiert" },
   "import.skipped": { one: "1 leere Zeile wird übersprungen", other: "{n} leere Zeilen werden übersprungen" },
@@ -109,7 +124,8 @@ export const de: Messages = {
   "field.country": "Land",
   "field.fullAddress": "Vollständige Adresse (mehrzeilig)",
 
-  "list.empty": "Noch keine Empfänger. Rufen Sie sie von Google ab, importieren Sie eine Datei, fügen Sie Adressen ein oder legen Sie eine von Hand an.",
+  "list.empty":
+    "Noch keine Empfänger. Rufen Sie sie von Google ab, importieren Sie eine Datei, fügen Sie Adressen ein oder legen Sie eine von Hand an.",
   "list.demo": "Mit Beispieladressen ausprobieren",
   "list.demoConfirm": "Die aktuelle Liste durch Beispieladressen ersetzen?",
   "list.add": "Adresse hinzufügen",
@@ -161,7 +177,10 @@ export const de: Messages = {
   "sheet.deleteConfirm": "Etikettenbogen „{name}“ löschen?",
   "sheet.saved": "Etikettenbogen „{name}“ gespeichert.",
   "sheet.imported": { one: "1 Etikettenbogen importiert.", other: "{n} Etikettenbögen importiert." },
-  "sheet.importRejected": { one: "1 wurde abgelehnt (ungültig oder gleiche ID wie ein eingebauter Bogen).", other: "{n} wurden abgelehnt (ungültig oder gleiche ID wie ein eingebauter Bogen)." },
+  "sheet.importRejected": {
+    one: "1 wurde abgelehnt (ungültig oder gleiche ID wie ein eingebauter Bogen).",
+    other: "{n} wurden abgelehnt (ungültig oder gleiche ID wie ein eingebauter Bogen).",
+  },
   "sheet.importInvalid": "Die Datei ist kein gültiges JSON.",
   "sheet.customSuffix": "(eigen)",
   "sheet.newName": "Mein Etikettenbogen",
@@ -184,7 +203,8 @@ export const de: Messages = {
   "editor.paddingHint": "Abstand vom Etikettenrand zum Text",
   "editor.radius": "Eckenradius",
   "editor.radiusHint": "Nur für Vorschau und Umrisslinien",
-  "editor.hint": "Die Maße stehen meist auf der Verpackung oder auf der Website des Herstellers. Wenn keine Ränder angegeben sind, lassen Sie „zentrieren“ aktiviert. Die Vorschau aktualisiert sich während der Eingabe.",
+  "editor.hint":
+    "Die Maße stehen meist auf der Verpackung oder auf der Website des Herstellers. Wenn keine Ränder angegeben sind, lassen Sie „zentrieren“ aktiviert. Die Vorschau aktualisiert sich während der Eingabe.",
   "editor.saveNew": "Neuen Bogen speichern",
   "editor.saveChanges": "Änderungen speichern",
   "editor.finishFirst": "Speichern oder verwerfen Sie die Bogenbearbeitung vor dem Drucken.",
@@ -221,9 +241,11 @@ export const de: Messages = {
   "font.upload": "Eigene Schrift verwenden…",
   "font.replace": "Eigene Schrift ändern…",
   "font.remove": "Eigene Schrift entfernen",
-  "font.hint": "Die drei Standardschriften drucken westeuropäische Buchstaben. Eine eigene TrueType-Schrift (.ttf) druckt alle enthaltenen Zeichen und wird nur in diesem Browser gespeichert.",
+  "font.hint":
+    "Die drei Standardschriften drucken westeuropäische Buchstaben. Eine eigene TrueType-Schrift (.ttf) druckt alle enthaltenen Zeichen und wird nur in diesem Browser gespeichert.",
   "font.loaded": "Schrift „{name}“ ist bereit",
-  "font.notTrueType": "Nur TrueType-Schriften (.ttf) lassen sich ins PDF einbetten. OpenType/CFF- und Webschriften (.otf, .woff) funktionieren nicht.",
+  "font.notTrueType":
+    "Nur TrueType-Schriften (.ttf) lassen sich ins PDF einbetten. OpenType/CFF- und Webschriften (.otf, .woff) funktionieren nicht.",
   "font.unreadable": "Die Datei konnte nicht als Schrift gelesen werden.",
   "font.tooBig": "Die Schriftdatei ist zu groß (max. {max} MB).",
   "font.storageFull": "Der Browserspeicher ist voll – die Schrift konnte nicht gespeichert werden.",
@@ -238,15 +260,20 @@ export const de: Messages = {
   "opts.offsetY": "Versatz Y",
   "opts.offsetXHint": "+ verschiebt den Druck nach rechts",
   "opts.offsetYHint": "+ verschiebt den Druck nach unten",
-  "opts.alignmentHint": "Drucken Sie die Kalibrierseite auf normales Papier und halten Sie sie gegen das Licht auf einen Etikettenbogen. Korrigieren Sie bei Abweichungen.",
+  "opts.alignmentHint":
+    "Drucken Sie die Kalibrierseite auf normales Papier und halten Sie sie gegen das Licht auf einen Etikettenbogen. Korrigieren Sie bei Abweichungen.",
 
   "preview.labels": { one: "1 Etikett", other: "{n} Etiketten" },
   "preview.sheets": { one: "1 Bogen", other: "{n} Bögen" },
   "preview.page": "Bogen {page} / {pages}",
   "preview.prev": "Vorheriger Bogen",
   "preview.next": "Nächster Bogen",
-  "preview.clickHint": "Klicken Sie auf ein Etikett, um es als bereits benutzt zu markieren – die Adressen rücken auf das nächste freie Etikett.",
-  "preview.truncated": { one: "1 Adresse passt nicht vollständig – kürzen Sie sie oder wählen Sie ein größeres Etikett.", other: "{n} Adressen passen nicht vollständig – kürzen Sie sie oder wählen Sie ein größeres Etikett." },
+  "preview.clickHint":
+    "Klicken Sie auf ein Etikett, um es als bereits benutzt zu markieren – die Adressen rücken auf das nächste freie Etikett.",
+  "preview.truncated": {
+    one: "1 Adresse passt nicht vollständig – kürzen Sie sie oder wählen Sie ein größeres Etikett.",
+    other: "{n} Adressen passen nicht vollständig – kürzen Sie sie oder wählen Sie ein größeres Etikett.",
+  },
   "preview.usedTitle": "Etikett {n}: als benutzt markiert – klicken zum Freigeben",
   "preview.freeTitle": "Etikett {n} – klicken, um es als benutzt zu markieren",
   "preview.aria": "Vorschau, Bogen {page} von {pages}",
@@ -268,7 +295,10 @@ export const de: Messages = {
   "stamps.total": "Gesamt",
   "stamps.split": "Europa und übrige Welt getrennt zählen",
   "stamps.currency": "Währung",
-  "stamps.unknown": { one: "Bei 1 Empfänger wurde das Land nicht erkannt – als übrige Welt gezählt.", other: "Bei {n} Empfängern wurde das Land nicht erkannt – als übrige Welt gezählt." },
+  "stamps.unknown": {
+    one: "Bei 1 Empfänger wurde das Land nicht erkannt – als übrige Welt gezählt.",
+    other: "Bei {n} Empfängern wurde das Land nicht erkannt – als übrige Welt gezählt.",
+  },
   "stamps.disclaimer": "Zonen und Preise unterscheiden sich je nach Postdienstleister – bitte vor dem Kauf prüfen.",
   "stamps.byCountry": "Nach Land",
   "stamps.details": "Preise, Bögen & Vorrat",

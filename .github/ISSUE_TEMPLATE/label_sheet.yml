@@ -1,0 +1,56 @@
+name: Add a label sheet
+description: Ask for a label sheet that isn't in the list yet
+labels: [label-sheet]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You can already use any sheet through **Label sheet → New custom sheet**. Adding it to the built-in list makes it easier for everyone.
+        The measurements are usually printed on the package or in the manufacturer's data sheet.
+  - type: input
+    id: product
+    attributes:
+      label: Manufacturer and product code
+      placeholder: e.g. Avery Zweckform 3475, Herma 4464
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link to the product page or data sheet
+  - type: dropdown
+    id: page
+    attributes:
+      label: Paper size
+      options: [A4, US Letter]
+    validations:
+      required: true
+  - type: input
+    id: grid
+    attributes:
+      label: Labels per sheet (columns × rows)
+      placeholder: e.g. 3 × 8
+    validations:
+      required: true
+  - type: input
+    id: size
+    attributes:
+      label: Label width × height (mm)
+      placeholder: e.g. 70 × 36
+    validations:
+      required: true
+  - type: textarea
+    id: margins
+    attributes:
+      label: Margins and gaps (mm), if known
+      placeholder: |
+        Top margin: …
+        Left margin: …
+        Gap between columns: …
+        Gap between rows: …
+  - type: checkboxes
+    id: tested
+    attributes:
+      label: Tested
+      options:
+        - label: I printed a test page with a custom sheet using these measurements, and it lined up.

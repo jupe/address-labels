@@ -16,7 +16,8 @@ export function StampsCard({ recipients }: { recipients: Address[] }) {
   const home = settings.options.homeCountry;
   const summary = summarizeStamps(recipients, home, s);
   const setStamps = (patch: Partial<StampSettings>) => updateSettings({ stamps: { ...s, ...patch } });
-  const setZone = (z: keyof StampSettings["zones"], patch: Partial<ZoneSettings>) => setStamps({ zones: { ...s.zones, [z]: { ...s.zones[z], ...patch } } });
+  const setZone = (z: keyof StampSettings["zones"], patch: Partial<ZoneSettings>) =>
+    setStamps({ zones: { ...s.zones, [z]: { ...s.zones[z], ...patch } } });
   const zoneLabel = (z: Zone) => t(z === "world" && !s.splitInternational ? "zone.international" : (`zone.${z}` as Key));
 
   return (
@@ -34,7 +35,12 @@ export function StampsCard({ recipients }: { recipients: Address[] }) {
               <strong>{t("stamps.need", { n: summary.totalToBuy })}</strong>
               <span class="muted">
                 {t("stamps.forRecipients", { n: recipients.length })}
-                {summary.totalCost != null && <> · {t("stamps.total")} {money(summary.totalCost, s.currency)}</>}
+                {summary.totalCost != null && (
+                  <>
+                    {" "}
+                    · {t("stamps.total")} {money(summary.totalCost, s.currency)}
+                  </>
+                )}
               </span>
             </div>
           </div>
@@ -98,16 +104,44 @@ export function StampsCard({ recipients }: { recipients: Address[] }) {
             return (
               <fieldset key={r.zone}>
                 <legend>{zoneLabel(r.zone)}</legend>
-                <NumField label={t("stamps.perItem")} integer min={1} value={z.perItem} width="5.5em" onChange={(v) => setZone(r.zone, { perItem: Math.max(1, v ?? 1) })} />
-                <NumField label={t("stamps.owned")} integer min={0} value={z.owned} width="5.5em" onChange={(v) => setZone(r.zone, { owned: Math.max(0, v ?? 0) })} />
-                <NumField label={t("stamps.packSize")} integer min={1} value={z.packSize} placeholder="–" width="5.5em" onChange={(v) => setZone(r.zone, { packSize: v })} />
-                <NumField label={t("stamps.price")} min={0} value={z.price} placeholder="–" suffix={s.currency} width="8em" onChange={(v) => setZone(r.zone, { price: v })} />
+                <NumField
+                  label={t("stamps.perItem")}
+                  integer
+                  min={1}
+                  value={z.perItem}
+                  width="5.5em"
+                  onChange={(v) => setZone(r.zone, { perItem: Math.max(1, v ?? 1) })}
+                />
+                <NumField
+                  label={t("stamps.owned")}
+                  integer
+                  min={0}
+                  value={z.owned}
+                  width="5.5em"
+                  onChange={(v) => setZone(r.zone, { owned: Math.max(0, v ?? 0) })}
+                />
+                <NumField
+                  label={t("stamps.packSize")}
+                  integer
+                  min={1}
+                  value={z.packSize}
+                  placeholder="–"
+                  width="5.5em"
+                  onChange={(v) => setZone(r.zone, { packSize: v })}
+                />
+                <NumField
+                  label={t("stamps.price")}
+                  min={0}
+                  value={z.price}
+                  placeholder="–"
+                  suffix={s.currency}
+                  width="8em"
+                  onChange={(v) => setZone(r.zone, { price: v })}
+                />
               </fieldset>
             );
           })}
-          <p class="hint">
-            {t("stamps.disclaimer")}
-          </p>
+          <p class="hint">{t("stamps.disclaimer")}</p>
         </div>
       </Disclosure>
     </Card>

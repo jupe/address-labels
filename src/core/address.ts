@@ -72,7 +72,10 @@ export function destinationOf(a: Address, homeCountry: string): string {
 }
 
 function splitLines(text: string): string[] {
-  return text.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+  return text
+    .split(/\r?\n/)
+    .map((s) => s.trim())
+    .filter(Boolean);
 }
 
 /**

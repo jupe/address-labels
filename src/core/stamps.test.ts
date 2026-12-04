@@ -35,7 +35,10 @@ describe("summarizeStamps", () => {
   it("merges Europe into international when not split", () => {
     const s = { ...defaultStampSettings(), splitInternational: false };
     const r = summarizeStamps([se, us], "FI", s);
-    expect(r.rows.map((x) => [x.zone, x.items])).toEqual([["domestic", 0], ["world", 2]]);
+    expect(r.rows.map((x) => [x.zone, x.items])).toEqual([
+      ["domestic", 0],
+      ["world", 2],
+    ]);
     expect(r.totalCost).toBeNull();
   });
 
