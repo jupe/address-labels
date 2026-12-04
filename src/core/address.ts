@@ -20,6 +20,45 @@ export interface Address {
   /** Changed by hand in this app; `original` keeps the imported version for "restore". */
   edited?: boolean;
   original?: Omit<Address, "original">;
+  /** All postal addresses of a contact that has several (e.g. home and work). */
+  alternatives?: AltAddress[];
+  /** Which of `alternatives` the fields above come from. */
+  altIndex?: number;
+  /** The user chose `altIndex` (kept when contacts are fetched again). */
+  altPicked?: boolean;
+}
+
+export const POSTAL_FIELDS = ["street", "extended", "poBox", "postalCode", "city", "region", "country", "countryCode"] as const;
+export type PostalFields = Pick<Address, (typeof POSTAL_FIELDS)[number]> & { lines?: string[] };
+
+export interface AltAddress {
+  /** The contact's own label for it, e.g. "Home", "Work", "Cottage". */
+  label: string;
+  fields: PostalFields;
+}
+
+/** Use another of the contact's addresses. Hand edits are dropped, the choice is remembered. */
+export function chooseAlternative(a: Address, index: number): Address {
+  const alt = a.alternatives?.[index];
+  if (!alt) return a;
+  const { original: _o, edited: _e, ...rest } = a;
+  const next: Address = { ...rest, ...alt.fields, lines: alt.fields.lines, altIndex: index, altPicked: true };
+  if (!next.lines?.length) delete next.lines;
+  return next;
+}
+
+/**
+ * After fetching from Google again, keep the address the user had picked
+ * (matched by its label, or by postal code and street if the label changed).
+ */
+export function carryAlternative(previous: Address, fresh: Address): Address {
+  if (!previous.altPicked || previous.altIndex === undefined || !fresh.alternatives?.length) return fresh;
+  const was = previous.alternatives?.[previous.altIndex];
+  if (!was) return fresh;
+  const same = (x: AltAddress) =>
+    x.label === was.label || (x.fields.postalCode === was.fields.postalCode && x.fields.street === was.fields.street);
+  const i = fresh.alternatives.findIndex(same);
+  return i < 0 || i === fresh.altIndex ? { ...fresh, altPicked: i >= 0 || undefined } : chooseAlternative(fresh, i);
 }
 
 let counter = 0;

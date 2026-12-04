@@ -24,6 +24,12 @@ export interface RenderOptions {
   minFontSize: number;
   /** Built-in PDF font, or "custom" for the user's own TrueType font. */
   fontFamily: FontFamily;
+  /** Print the first line (the recipient's name) in bold. */
+  boldName: boolean;
+  /** Line height as a multiple of the font size. */
+  lineSpacing: number;
+  /** Optional small return-address line printed at the top of every label. */
+  sender: string;
   align: Align;
   homeCountry: string;
 }
@@ -41,19 +47,41 @@ export const DEFAULT_OPTIONS: RenderOptions = {
   fontSize: 12,
   minFontSize: 6,
   fontFamily: "helvetica",
+  boldName: false,
+  lineSpacing: 1.2,
+  sender: "",
   align: "block",
   homeCountry: "FI",
 };
 
-/** Measures text width in mm for a font size in pt. */
-export type Measure = (text: string, sizePt: number) => number;
+/** Measures text width in mm for a font size in pt (optionally in bold). */
+export type Measure = (text: string, sizePt: number, bold?: boolean) => number;
+
+export const LINE_SPACINGS = [1.05, 1.2, 1.35, 1.5] as const;
+/** Sender line size relative to the address text, and its bounds in pt. */
+const SENDER_RATIO = 0.6;
+const SENDER_MIN = 4.5;
+const SENDER_MAX = 8;
+/** Space between the sender line and the address (mm). */
+const SENDER_GAP = 1;
 
 export const PT_TO_MM = 25.4 / 72;
 export const LINE_HEIGHT = 1.2;
 
+export interface PlacedSender {
+  text: string;
+  fontSize: number;
+  x: number;
+  baseline: number;
+}
+
 export interface PlacedText {
   lines: string[];
   fontSize: number;
+  /** The first line is printed in bold. */
+  boldFirst: boolean;
+  lineSpacing: number;
+  sender: PlacedSender | null;
   /** x (mm) of each line's left edge and its baseline y (mm), offsets included. */
   xs: number[];
   baselines: number[];
@@ -82,6 +110,9 @@ export function normalizeOptions(partial: Partial<RenderOptions> = {}): RenderOp
   o.usedSlots = Array.isArray(o.usedSlots) ? [...new Set(o.usedSlots.filter((n) => Number.isInteger(n) && n >= 0))] : [];
   if (!["left", "center", "block"].includes(o.align)) o.align = "block";
   if (!FONT_FAMILIES.includes(o.fontFamily)) o.fontFamily = "helvetica";
+  o.boldName = o.boldName === true;
+  o.lineSpacing = clamp(Number(o.lineSpacing), 1, 2, DEFAULT_OPTIONS.lineSpacing);
+  o.sender = typeof o.sender === "string" ? o.sender.replace(/\s+/g, " ").trim().slice(0, 200) : "";
   o.homeCountry = (o.homeCountry || "FI").toUpperCase();
   return o;
 }
@@ -94,39 +125,73 @@ export function fitText(
   minSize: number,
   boxW: number,
   boxH: number,
+  lineSpacing: number = LINE_HEIGHT,
+  boldFirst = false,
 ): { size: number; lines: string[]; truncated: boolean } {
+  const width = (l: string, i: number, size: number) => measure(l, size, boldFirst && i === 0);
   for (let size = maxSize; size >= minSize - 1e-9; size -= 0.25) {
-    const widest = Math.max(0, ...lines.map((l) => measure(l, size)));
-    if (widest <= boxW && lines.length * size * LINE_HEIGHT * PT_TO_MM <= boxH) return { size, lines, truncated: false };
+    const widest = Math.max(0, ...lines.map((l, i) => width(l, i, size)));
+    if (widest <= boxW && lines.length * size * lineSpacing * PT_TO_MM <= boxH) return { size, lines, truncated: false };
   }
   const size = minSize;
-  const maxLines = Math.max(1, Math.floor(boxH / (size * LINE_HEIGHT * PT_TO_MM)));
-  const fitted = lines.slice(0, maxLines).map((line) => {
-    if (measure(line, size) <= boxW) return line;
-    let s = line;
-    while (s && measure(s + "…", size) > boxW) s = s.slice(0, -1);
-    return s + "…";
-  });
+  const maxLines = Math.max(1, Math.floor(boxH / (size * lineSpacing * PT_TO_MM)));
+  const fitted = lines.slice(0, maxLines).map((line, i) => ellipsize(line, (t) => width(t, i, size), boxW));
   return { size, lines: fitted, truncated: true };
 }
 
-export function placeText(lines: string[], rect: LabelRect, layout: Layout, o: RenderOptions, measure: Measure): PlacedText | null {
+function ellipsize(line: string, width: (t: string) => number, boxW: number): string {
+  if (width(line) <= boxW) return line;
+  let s = line;
+  while (s && width(s + "…") > boxW) s = s.slice(0, -1);
+  return s + "…";
+}
+
+/** The sender line: smaller than the address, shrunk or shortened to fit one line. */
+function placeSender(text: string, left: number, top: number, boxW: number, o: RenderOptions, measure: Measure): PlacedSender {
+  let size = Math.min(SENDER_MAX, Math.max(SENDER_MIN, o.fontSize * SENDER_RATIO));
+  while (size > SENDER_MIN && measure(text, size) > boxW) size = Math.max(SENDER_MIN, size - 0.25);
+  const fitted = ellipsize(text, (t) => measure(t, size), boxW);
+  return { text: fitted, fontSize: size, x: left, baseline: top + size * PT_TO_MM * 0.85 };
+}
+
+export function placeText(
+  lines: string[],
+  rect: LabelRect,
+  layout: Layout,
+  o: RenderOptions,
+  measure: Measure,
+  boldFirst = false,
+): PlacedText | null {
   if (!lines.length) return null;
   const pad = layout.padding ?? DEFAULT_PADDING;
   const boxW = rect.width - 2 * pad;
-  const boxH = rect.height - 2 * pad;
-  const fit = fitText(lines, measure, o.fontSize, o.minFontSize, boxW, boxH);
-  const leading = fit.size * LINE_HEIGHT * PT_TO_MM;
-  const blockH = fit.lines.length * leading;
-  const widths = fit.lines.map((l) => measure(l, fit.size));
+  let boxTop = rect.y + pad + o.offsetY;
+  let boxH = rect.height - 2 * pad;
   const left = rect.x + pad + o.offsetX;
-  const top = rect.y + pad + (boxH - blockH) / 2 + o.offsetY;
+
+  let sender: PlacedSender | null = null;
+  if (o.sender) {
+    sender = placeSender(o.sender, left, boxTop, boxW, o, measure);
+    const used = sender.fontSize * PT_TO_MM * 1.1 + SENDER_GAP;
+    boxTop += used;
+    boxH -= used;
+  }
+
+  const spacing = o.lineSpacing;
+  const fit = fitText(lines, measure, o.fontSize, o.minFontSize, boxW, boxH, spacing, boldFirst);
+  const leading = fit.size * spacing * PT_TO_MM;
+  const blockH = fit.lines.length * leading;
+  const widths = fit.lines.map((l, i) => measure(l, fit.size, boldFirst && i === 0));
+  const top = boxTop + (boxH - blockH) / 2;
   const blockLeft = left + (boxW - Math.max(...widths)) / 2;
   // Baseline sits ~80 % down the em box, centred within the line's leading.
-  const ascent = fit.size * PT_TO_MM * (0.8 + (LINE_HEIGHT - 1) / 2);
+  const ascent = fit.size * PT_TO_MM * (0.8 + (spacing - 1) / 2);
   return {
     lines: fit.lines,
     fontSize: fit.size,
+    boldFirst,
+    lineSpacing: spacing,
+    sender,
     xs: widths.map((w) => (o.align === "left" ? left : o.align === "center" ? left + (boxW - w) / 2 : blockLeft)),
     baselines: fit.lines.map((_, i) => top + i * leading + ascent),
     truncated: fit.truncated,
@@ -162,12 +227,19 @@ export function planPages(addresses: Address[], layout: Layout, options: Partial
     plan.push({
       labels: rects.map((rect) => {
         const address = slots[p * n + rect.index] ?? null;
-        const text = address ? placeText(formatAddress(address, o.homeCountry), rect, layout, o, measure) : null;
+        const text = address
+          ? placeText(formatAddress(address, o.homeCountry), rect, layout, o, measure, o.boldName && startsWithName(address))
+          : null;
         return { rect, address, text };
       }),
     });
   }
   return plan;
+}
+
+/** Whether the first printed line is the recipient's name (and may be bold). */
+export function startsWithName(a: Address): boolean {
+  return a.lines?.length ? true : !!a.name.trim();
 }
 
 /** Number of labels that will be used, incl. skipped ones. */
