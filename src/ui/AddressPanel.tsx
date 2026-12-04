@@ -1,6 +1,7 @@
 import { useMemo, useState } from "preact/hooks";
 import { emptyAddress, formatAddress, newId, type Address } from "../core/address";
-import { exportCsv, importCsv } from "../core/csv";
+import { exportCsv, parseCsv } from "../core/csv";
+import { guessMapping, rowsToAddresses } from "../core/importer";
 import type { SavedList } from "../core/storage";
 import { demoAddresses } from "./demo";
 import { downloadText, pickFile, timestamp } from "./files";
@@ -61,8 +62,8 @@ export function AddressList({ list, setList, homeCountry, withoutAddress, notify
   async function importFile() {
     const file = await pickFile(".csv,text/csv");
     if (!file) return;
-    const r = importCsv(await file.text());
-    if (r.unknownFormat) return notify("error", "CSV:n sarakkeita ei tunnistettu. Käytä otsikoita nimi; katuosoite; postinumero; postitoimipaikka; maa – tai Google-yhteystietojen CSV-vientiä.");
+    const rows = parseCsv(await file.text());
+    const r = rowsToAddresses(rows, guessMapping(rows), homeCountry, "csv");
     if (!r.addresses.length) return notify("error", "CSV-tiedostosta ei löytynyt osoitteita.");
     const replace = !list.addresses.length || confirm(`Korvataanko nykyinen lista (${list.addresses.length} osoitetta)?\n\nOK = korvaa, Peruuta = lisää listan perään.`);
     update(replace ? r.addresses : [...list.addresses, ...r.addresses], replace ? [] : list.excluded);
