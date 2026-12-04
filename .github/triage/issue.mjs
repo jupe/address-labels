@@ -1,5 +1,6 @@
 // Reads an issue and its comments, and works out how far triage has got.
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 
 export const AGENT = "github-actions[bot]";
 export const MARKER = "<!-- triage-agent";
@@ -15,9 +16,16 @@ export const gh = (...args) => execFileSync("gh", args, { stdio: ["ignore", "pip
  */
 const agentDecision = (c) => {
   if (c.user.login !== AGENT || c.user.type !== "Bot") return null;
-  const m = /^<!-- triage-agent decision=([a-z-]+) -->/.exec(c.body);
-  return m && Object.hasOwn(LABELS, m[1]) ? m[1] : null;
+  const m = /^<!-- triage-agent decision=([a-z-]+) basis=([0-9a-f]+) -->/.exec(c.body);
+  return m && Object.hasOwn(LABELS, m[1]) ? { decision: m[1], basis: m[2] } : null;
 };
+
+/** Fingerprint of what a decision was based on: the issue and the comments before it. */
+export const basisOf = (ctx, comments) =>
+  createHash("sha256")
+    .update(JSON.stringify([ctx.title, ctx.body, comments.map((c) => [c.id, c.body])]))
+    .digest("hex")
+    .slice(0, 16);
 
 export function readIssue(repo, number) {
   const issue = JSON.parse(gh("api", `repos/${repo}/issues/${number}`));
@@ -35,7 +43,7 @@ export function readIssue(repo, number) {
       author: c.user.login,
       association: c.author_association,
       bot: c.user.type === "Bot",
-      decision: agentDecision(c),
+      ...agentDecision(c),
       body: c.body,
     })),
   };
@@ -45,11 +53,16 @@ export function readIssue(repo, number) {
   return ctx;
 }
 
-/** The agent's last comment, if it spoke last; `complete` when its label was also set. */
+/** The agent's last comment, if it spoke last; `complete` when its label was also set, `current` when still valid. */
 export function lastAgentWord(ctx) {
   const last = ctx.comments.at(-1);
   if (!last?.decision) return null;
-  return { decision: last.decision, complete: ctx.labels.includes(LABELS[last.decision]) };
+  return {
+    decision: last.decision,
+    complete: ctx.labels.includes(LABELS[last.decision]),
+    // Nothing it was based on has changed since (e.g. an edited comment).
+    current: last.basis === basisOf(ctx, ctx.comments.slice(0, -1)),
+  };
 }
 
 /**
@@ -61,7 +74,7 @@ export function lastAgentWord(ctx) {
 export function modeOf(ctx, event) {
   if (!ctx.open) return "skip";
   const agent = lastAgentWord(ctx);
-  if (agent && !agent.complete) return "resume";
+  if (agent && !agent.complete) return agent.current ? "resume" : "triage";
   if (agent && event === "schedule") return "skip";
   return "triage";
 }
