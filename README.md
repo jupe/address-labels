@@ -118,3 +118,7 @@ The repository includes `.github/workflows/pages.yml`:
 - Postage zones and prices differ between postal operators; the stamp counter uses a common Europe / rest-of-world split that you should check against your operator.
 - Old binary Excel `.xls` files are not supported; save them as `.xlsx` or CSV.
 - The standard fonts (Helvetica, Times, Courier) print Finnish, Swedish and other Western European letters correctly; rarer characters are converted to their nearest equivalent (ł → l, ő → o). Load your own TrueType font if you need other scripts. OpenType/CFF (`.otf`) and web fonts (`.woff`) cannot be embedded.
+
+## License
+
+[MIT](LICENSE) © 2026 Jussi Vatjus-Anttila

@@ -1,6 +1,7 @@
 {
   "name": "address-labels",
   "version": "0.1.0",
+  "license": "MIT",
   "private": true,
   "description": "Print address labels for postcards from Google Contacts, spreadsheets or pasted text – a private, single-file web app that runs entirely in the browser",
   "homepage": "https://jupe.github.io/address-labels/",
