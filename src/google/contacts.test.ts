@@ -103,3 +103,46 @@ describe("fetchAddresses", () => {
     expect(new URL(batch).searchParams.getAll("resourceNames")).toEqual(["people/1", "people/2", "people/3"]);
   });
 });
+
+describe("contacts with several addresses", () => {
+  const person = {
+    resourceName: "people/c1",
+    names: [{ displayName: "Liisa Virtanen" }],
+    addresses: [
+      { type: "work", formattedType: "Työ", streetAddress: "Työkatu 1", postalCode: "00100", city: "Helsinki" },
+      {
+        type: "home",
+        formattedType: "Koti",
+        streetAddress: "Kotikuja 7",
+        postalCode: "33100",
+        city: "Tampere",
+        metadata: { primary: true },
+      },
+      { type: "other", formattedType: "Mökki", formattedValue: "Mökkitie 3\n41800 Korpilahti" },
+      { type: "empty" },
+    ],
+  };
+
+  it("keeps every address with content and starts with the primary one", async () => {
+    const { carryAlternative, chooseAlternative } = await import("../core/address");
+    const a = personToAddress(person)!;
+    expect(a.alternatives!.map((x) => x.label)).toEqual(["Työ", "Koti", "Mökki"]);
+    expect([a.altIndex, a.street]).toEqual([1, "Kotikuja 7"]);
+
+    const cottage = chooseAlternative({ ...a, edited: true }, 2);
+    expect(cottage.lines).toEqual(["Liisa Virtanen", "Mökkitie 3", "41800 Korpilahti"]);
+    expect([cottage.altPicked, cottage.edited]).toEqual([true, undefined]);
+    const work = chooseAlternative(cottage, 0);
+    expect([work.street, work.lines]).toEqual(["Työkatu 1", undefined]);
+
+    // Fetching again keeps the user's choice, even if the order changed.
+    const fresh = personToAddress({ ...person, addresses: [...person.addresses].reverse() })!;
+    expect(carryAlternative(work, fresh).street).toBe("Työkatu 1");
+    expect(carryAlternative(a, fresh).street).toBe("Kotikuja 7");
+  });
+
+  it("has no alternatives for a single address", () => {
+    const a = personToAddress({ ...person, addresses: [person.addresses[0]] })!;
+    expect(a.alternatives).toBeUndefined();
+  });
+});

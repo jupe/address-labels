@@ -3,13 +3,15 @@ import type { Address } from "./address";
 import { validateLayout, type Layout } from "./layout";
 import type { CustomFont } from "./pdf";
 import { DEFAULT_OPTIONS, type RenderOptions } from "./plan";
+import { newList, normalizeLists, pruneList, type ListsState } from "./lists";
 import { DEFAULT_LAYOUT_ID, PRESETS } from "./presets";
+import { isSortKey, type SortKey } from "./sort";
 import { defaultStampSettings, type StampSettings } from "./stamps";
 
 const PREFIX = "address-labels:";
 /** Prefix used before the project was renamed; data is moved over once. */
 const LEGACY_PREFIX = "postaddrprinter:";
-const KEYS = ["settings", "layouts", "list", "font"] as const;
+const KEYS = ["settings", "layouts", "list", "lists", "font"] as const;
 
 export interface Settings {
   layoutId: string;
@@ -23,6 +25,8 @@ export interface Settings {
   /** The privacy notice has been acknowledged. */
   privacyAck: boolean;
   stamps: StampSettings;
+  /** Order of the recipient list and of printing. */
+  sort: SortKey;
 }
 
 export interface SettingDefaults {
@@ -87,6 +91,7 @@ export function loadSettings(defaults: Partial<SettingDefaults> = {}): Settings 
     clientId: s.clientId ?? "",
     lang: typeof s.lang === "string" ? s.lang : null,
     privacyAck: s.privacyAck === true,
+    sort: isSortKey(s.sort) ? s.sort : "added",
     stamps: {
       ...stampDefaults,
       ...(s.stamps ?? {}),
@@ -115,16 +120,18 @@ export function allLayouts(custom: Layout[] = loadCustomLayouts()): Layout[] {
   return [...PRESETS, ...custom];
 }
 
-export function loadList(): SavedList {
+/** All recipient lists. The single list of earlier versions becomes the first one. */
+export function loadLists(): ListsState {
+  const saved = normalizeLists(read<unknown>("lists", null));
+  if (saved) return saved;
   const l = read<Partial<SavedList>>("list", {});
-  return { addresses: Array.isArray(l.addresses) ? l.addresses : [], excluded: Array.isArray(l.excluded) ? l.excluded : [] };
+  const first = newList("", Array.isArray(l.addresses) ? l.addresses : []);
+  first.excluded = Array.isArray(l.excluded) ? l.excluded : [];
+  return { lists: [pruneList(first)], activeId: first.id };
 }
 
-export function saveList(l: SavedList) {
-  write("list", l);
-}
-
-export function clearList() {
+export function saveLists(s: ListsState) {
+  write("lists", s);
   store.removeItem(PREFIX + "list");
 }
 

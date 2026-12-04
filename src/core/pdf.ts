@@ -35,6 +35,15 @@ function applyFont(doc: jsPDF, family: FontFamily): boolean {
   return false;
 }
 
+/**
+ * Switch between regular and bold. The built-in fonts have real bold faces;
+ * a user's own font has only the one face it was loaded with.
+ */
+function setWeight(doc: jsPDF, family: FontFamily, bold: boolean) {
+  if (family === "custom" && customFont) doc.setFont(CUSTOM_FAMILY, "normal");
+  else doc.setFont(family === "custom" ? "helvetica" : family, bold ? "bold" : "normal");
+}
+
 export type FontCheck = "ok" | "notTrueType" | "unreadable";
 
 /** Check that bytes are a TrueType font jsPDF can embed. */
@@ -100,12 +109,14 @@ export function createMeasure(family: FontFamily = "helvetica"): Measure {
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const unicode = applyFont(doc, family);
   const cache = new Map<string, number>();
-  return (text, sizePt) => {
+  return (text, sizePt, bold = false) => {
     const t = unicode ? text : toPrintable(text);
-    let unit = cache.get(t);
+    const key = (bold ? "b\u0000" : "r\u0000") + t;
+    let unit = cache.get(key);
     if (unit === undefined) {
+      setWeight(doc, family, bold);
       unit = doc.getStringUnitWidth(t);
-      cache.set(t, unit);
+      cache.set(key, unit);
     }
     return unit * sizePt * PT_TO_MM;
   };
@@ -146,8 +157,18 @@ export function renderPdf(addresses: Address[], layout: Layout, options: Partial
       if (o.outline) drawOutline(doc, label.rect, layout, o.offsetX, o.offsetY);
       const t = label.text;
       if (!t) continue;
+      if (t.sender) {
+        setWeight(doc, o.fontFamily, false);
+        doc.setTextColor(70);
+        doc.setFontSize(t.sender.fontSize);
+        doc.text(prep(t.sender.text), t.sender.x, t.sender.baseline);
+        doc.setTextColor(0);
+      }
       doc.setFontSize(t.fontSize);
-      t.lines.forEach((line, i) => doc.text(prep(line), t.xs[i], t.baselines[i]));
+      t.lines.forEach((line, i) => {
+        setWeight(doc, o.fontFamily, t.boldFirst && i === 0);
+        doc.text(prep(line), t.xs[i], t.baselines[i]);
+      });
     }
   });
   return doc;

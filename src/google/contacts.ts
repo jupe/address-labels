@@ -1,5 +1,5 @@
 /** Google People API calls made directly from the browser. */
-import { emptyAddress, type Address } from "../core/address";
+import { emptyAddress, type Address, type AltAddress, type PostalFields } from "../core/address";
 import { AppError } from "../core/errors";
 
 const API = "https://people.googleapis.com/v1";
@@ -78,6 +78,7 @@ interface PersonDto {
 interface AddressDto {
   metadata?: FieldMeta;
   type?: string;
+  formattedType?: string;
   formattedValue?: string;
   streetAddress?: string;
   extendedAddress?: string;
@@ -97,14 +98,8 @@ export function pickAddress(list: AddressDto[] | undefined): AddressDto | undefi
   return list.find((a) => a.metadata?.primary) ?? list.find((a) => a.type === "home") ?? list[0];
 }
 
-export function personToAddress(p: PersonDto): Address | null {
-  const name = pickPrimary(p.names)?.displayName ?? pickPrimary(p.organizations)?.name ?? "";
-  const a = pickAddress(p.addresses);
-  if (!a) return null;
-  const addr = emptyAddress({
-    id: p.resourceName,
-    source: "google",
-    name,
+function toFields(a: AddressDto, name: string): PostalFields {
+  const f: PostalFields = {
     street: a.streetAddress ?? "",
     extended: a.extendedAddress ?? "",
     poBox: a.poBox ?? "",
@@ -113,10 +108,27 @@ export function personToAddress(p: PersonDto): Address | null {
     region: a.region ?? "",
     country: a.country ?? "",
     countryCode: a.countryCode ?? "",
-  });
+  };
   // Only a free-text address was entered → print it as lines.
-  if (!addr.street && !addr.postalCode && !addr.city && !addr.poBox && a.formattedValue) {
-    addr.lines = [name, ...a.formattedValue.split(/\r?\n/)].filter((l) => l.trim());
+  if (!f.street && !f.postalCode && !f.city && !f.poBox && a.formattedValue) {
+    f.lines = [name, ...a.formattedValue.split(/\r?\n/)].filter((l) => l.trim());
+  }
+  return f;
+}
+
+const hasContent = (a: AddressDto) =>
+  !!(a.streetAddress || a.postalCode || a.city || a.poBox || a.formattedValue || a.extendedAddress)?.toString().trim();
+
+export function personToAddress(p: PersonDto): Address | null {
+  const name = pickPrimary(p.names)?.displayName ?? pickPrimary(p.organizations)?.name ?? "";
+  const all = (p.addresses ?? []).filter(hasContent);
+  const chosen = pickAddress(all);
+  if (!chosen) return null;
+  const addr = emptyAddress({ id: p.resourceName, source: "google", name, ...toFields(chosen, name) });
+  if (!addr.lines?.length) delete addr.lines;
+  if (all.length > 1) {
+    addr.alternatives = all.map((a, i): AltAddress => ({ label: a.formattedType || a.type || `#${i + 1}`, fields: toFields(a, name) }));
+    addr.altIndex = all.indexOf(chosen);
   }
   return addr;
 }
@@ -142,6 +154,7 @@ export async function fetchAddresses(token: string, labelIds: string[], f: Fetch
   const people: PersonDto[] = [];
   for (let i = 0; i < members.length; i += BATCH) {
     const q = new URLSearchParams({ personFields: "names,organizations,addresses" });
+    // formattedType ("Home", "Work", …) comes in the account's own language.
     for (const m of members.slice(i, i + BATCH)) q.append("resourceNames", m);
     const r = await get<{ responses?: { person?: PersonDto }[] }>(`people:batchGet?${q}`, token, f);
     for (const x of r.responses ?? []) if (x.person) people.push(x.person);
