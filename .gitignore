@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# Secrets & local data – never commit
+credentials.json
+client_secret*.json
+token.json
+*.pdf
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
