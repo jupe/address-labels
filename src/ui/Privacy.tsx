@@ -133,7 +133,7 @@ export function Footer() {
           {t("privacy.deleteAll")}
         </button>
         <span aria-hidden="true">·</span>
-        <a href="https://github.com/jupe/postaddrprinter" target="_blank" rel="noopener">
+        <a href="https://github.com/jupe/address-labels" target="_blank" rel="noopener">
           {t("footer.source")}
         </a>
       </span>

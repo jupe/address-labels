@@ -120,7 +120,7 @@ export function measure(family: FontFamily = "helvetica"): Measure {
 function newDoc(layout: Layout, title: string): jsPDF {
   const [w, h] = pageSize(layout);
   const doc = new jsPDF({ unit: "mm", format: [w, h], orientation: w > h ? "landscape" : "portrait", compress: true });
-  doc.setProperties({ title, creator: "postaddrprinter" });
+  doc.setProperties({ title, creator: "address-labels" });
   doc.setFont("helvetica", "normal");
   return doc;
 }

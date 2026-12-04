@@ -18,17 +18,28 @@ describe("storage", () => {
 
   it("returns defaults when empty or corrupt", () => {
     expect(S.loadSettings().layoutId).toBe("x2125x-70x36");
-    st.setItem("postaddrprinter:settings", "{not json");
+    st.setItem("address-labels:settings", "{not json");
     expect(S.loadSettings().options.fontSize).toBe(12);
   });
 
   it("moves settings saved with the old 11 pt default to 12 pt, keeping deliberate choices", () => {
-    st.setItem("postaddrprinter:settings", JSON.stringify({ options: { fontSize: 11 } }));
+    st.setItem("address-labels:settings", JSON.stringify({ options: { fontSize: 11 } }));
     expect(S.loadSettings().options.fontSize).toBe(12);
-    st.setItem("postaddrprinter:settings", JSON.stringify({ options: { fontSize: 10 } }));
+    st.setItem("address-labels:settings", JSON.stringify({ options: { fontSize: 10 } }));
     expect(S.loadSettings().options.fontSize).toBe(10);
-    st.setItem("postaddrprinter:settings", JSON.stringify({ options: { fontSize: 11, fontFamily: "times" } }));
+    st.setItem("address-labels:settings", JSON.stringify({ options: { fontSize: 11, fontFamily: "times" } }));
     expect(S.loadSettings().options.fontSize).toBe(11);
+  });
+
+  it("moves data saved under the old project name", () => {
+    st.setItem("postaddrprinter:list", JSON.stringify({ addresses: [], excluded: ["x"] }));
+    st.setItem("postaddrprinter:settings", JSON.stringify({ layoutId: "oma" }));
+    st.setItem("address-labels:settings", JSON.stringify({ layoutId: "avery-l7160" }));
+    S.migrateLegacyKeys();
+    expect(st.getItem("postaddrprinter:list")).toBeNull();
+    expect(JSON.parse(st.getItem("address-labels:list")!).excluded).toEqual(["x"]);
+    // Newer data wins over the legacy copy.
+    expect(S.loadSettings().layoutId).toBe("avery-l7160");
   });
 
   it("stores the user's font and deletes it with everything else", () => {
@@ -59,7 +70,7 @@ describe("storage", () => {
   });
 
   it("drops invalid stored sheets", () => {
-    st.setItem("postaddrprinter:layouts", JSON.stringify([{ ...custom, labelWidth: 500 }]));
+    st.setItem("address-labels:layouts", JSON.stringify([{ ...custom, labelWidth: 500 }]));
     expect(S.loadCustomLayouts()).toEqual([]);
   });
 

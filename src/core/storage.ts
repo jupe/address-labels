@@ -6,7 +6,10 @@ import { DEFAULT_OPTIONS, type RenderOptions } from "./plan";
 import { DEFAULT_LAYOUT_ID, PRESETS } from "./presets";
 import { defaultStampSettings, type StampSettings } from "./stamps";
 
-const PREFIX = "postaddrprinter:";
+const PREFIX = "address-labels:";
+/** Prefix used before the project was renamed; data is moved over once. */
+const LEGACY_PREFIX = "postaddrprinter:";
+const KEYS = ["settings", "layouts", "list", "font"] as const;
 
 export interface Settings {
   layoutId: string;
@@ -121,7 +124,10 @@ export function clearList() {
 
 /** Removes everything this app has stored in the browser. */
 export function clearAll() {
-  for (const key of ["settings", "layouts", "list", "font"]) store.removeItem(PREFIX + key);
+  for (const key of KEYS) {
+    store.removeItem(PREFIX + key);
+    store.removeItem(LEGACY_PREFIX + key);
+  }
 }
 
 /** The user's own TrueType font (base64), kept only in this browser. */
@@ -143,7 +149,7 @@ export function saveCustomFont(f: CustomFont | null): boolean {
 
 /** Export custom sheets as a JSON file body. */
 export function exportLayouts(layouts: Layout[]): string {
-  return JSON.stringify({ postaddrprinter: 1, layouts: layouts.map(({ builtin: _b, ...rest }) => rest) }, null, 2);
+  return JSON.stringify({ "address-labels": 1, layouts: layouts.map(({ builtin: _b, ...rest }) => rest) }, null, 2);
 }
 
 /** Parse an exported JSON; returns valid sheets and the count of rejected ones. */
@@ -158,4 +164,18 @@ export function importLayouts(json: string): { layouts: Layout[]; rejected: numb
     else rejected++;
   }
   return { layouts, rejected };
+}
+
+/** Move data saved under the old project name to the current keys (once). */
+export function migrateLegacyKeys() {
+  for (const key of KEYS) {
+    const old = store.getItem(LEGACY_PREFIX + key);
+    if (old === null) continue;
+    try {
+      if (store.getItem(PREFIX + key) === null) store.setItem(PREFIX + key, old);
+      store.removeItem(LEGACY_PREFIX + key);
+    } catch {
+      // Storage full: keep the old copy, it is still readable next time.
+    }
+  }
 }

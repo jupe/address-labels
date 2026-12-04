@@ -1,9 +1,13 @@
-# Osoitetarrat (postaddrprinter)
+# Address labels
 
-A web app that runs entirely in the browser. It fetches postal addresses from a **Google Contacts label** and lays them out on an **A4 label sheet**, ready to print and stick on postcards.
+[![Deploy](https://github.com/jupe/address-labels/actions/workflows/pages.yml/badge.svg)](https://github.com/jupe/address-labels/actions/workflows/pages.yml)
+
+**Try it:** <https://jupe.github.io/address-labels/>
+
+Print address labels for postcards and letters. Recipients can come from **Google Contacts labels**, spreadsheets, pasted text or be typed by hand. The app lays them out on standard **label sheets** (A4 or US Letter) and tells you how many stamps you need. It runs entirely in your browser.
 
 - **No backend.** The whole app is one `index.html` that works on GitHub Pages, any static host, or opened straight from your own disk.
-- Addresses travel only between your browser and Google. Settings and your own label sheets are kept in the browser (`localStorage`).
+- **Private by design.** Addresses travel only between your browser and Google. Everything else (the address list, settings, your own label sheets and font) is kept in the browser's `localStorage` on your own computer. There are no analytics, cookies or tracking.
 
 ## Features
 
@@ -16,11 +20,12 @@ A web app that runs entirely in the browser. It fetches postal addresses from a 
   - **By hand:** add or correct any address in a form with country autocomplete, or write the label text freely. Edits never touch your Google contacts.
 - **Checks:** entries missing a street, postal code or city, or with an unrecognised country, are flagged and can be filtered.
 - **Label sheets:** 20 ready-made sheets (Avery L71xx, Avery Zweckform 34xx/36xx, US Letter 5160/5163, 70 × 36 mm X2125X), searchable by product code or size, plus an editor for custom sheets (JSON import/export).
+- **Fonts:** Helvetica (default, 12 pt), Times or Courier. You can also load your own TrueType font (`.ttf`), which prints every character it contains. Text shrinks automatically when it doesn't fit.
 - **Live preview** in real millimetres. Click a label to mark it as already used; partly used sheets work too.
 - **Addresses formatted** by Posti/UPU rules ("00100 HELSINKI", foreign country in capitals).
 - **Stamp counter:** how many stamps to buy per zone (domestic / Europe / rest of the world, or domestic / international). You can enter stamps per card, stamps already owned, stamps per sheet and price; a per-country breakdown is shown.
 - **Printing:** the browser print dialog or a PDF download, a calibration page, and X/Y offsets to correct printer alignment.
-- Light and dark themes; works on phones too.
+- Four steps in tabs (recipients → label sheet → preview → stamps). Light and dark themes; works on phones too.
 
 ## Usage
 
@@ -37,10 +42,10 @@ A web app that runs entirely in the browser. It fetches postal addresses from a 
 
 The app needs your own OAuth client ID. It's free and you only do this once:
 
-1. Go to <https://console.cloud.google.com/> → create a project (e.g. "Osoitetarrat").
+1. Go to <https://console.cloud.google.com/> → create a project (e.g. "Address labels").
 2. **APIs & Services → Library** → search for **Google People API** → **Enable**.
 3. **APIs & Services → OAuth consent screen** (Google Auth Platform):
-   - User type: **External**, app name e.g. "Osoitetarrat", your own email address as the contact.
+   - User type: **External**, app name e.g. "Address labels", your own email address as the contact.
    - Scopes: add `.../auth/contacts.readonly`.
    - **Test users:** add the Google account(s) whose contacts you will read.
    - Leave the app in **Testing** status. Personal use needs no verification from Google.
@@ -77,7 +82,7 @@ src/
     layout.ts    # label sheet geometry and validation
     presets.ts   # built-in label sheets
     plan.ts      # placing addresses and text on labels (shared by PDF and preview)
-    pdf.ts       # jsPDF rendering, calibration page
+    pdf.ts       # jsPDF rendering, fonts, calibration page
     countries.ts # country names in many languages, zones
     importer.ts  # column matching, pasted text
     spreadsheet.ts # .xlsx / .ods / CSV readers
@@ -104,7 +109,7 @@ The repository includes `.github/workflows/pages.yml`:
 1. Push the repository to GitHub.
 2. **Settings → Pages → Source: GitHub Actions**.
 3. (Optional) **Settings → Secrets and variables → Actions → Variables** → `GOOGLE_CLIENT_ID`.
-4. Every push to `main` runs the tests, builds and publishes. The address is `https://<user>.github.io/<repo>/`. Add its origin (`https://<user>.github.io`) to the OAuth client's allowed origins.
+4. Every push to `main` runs the tests, builds and publishes. The address is `https://<user>.github.io/<repo>/` (for this repository <https://jupe.github.io/address-labels/>). Add its origin (`https://<user>.github.io`) to the OAuth client's allowed origins.
 
 ## Limitations
 
@@ -112,4 +117,4 @@ The repository includes `.github/workflows/pages.yml`:
 - Safari cannot print a PDF from a hidden frame, so the PDF opens in a new tab for printing.
 - Postage zones and prices differ between postal operators; the stamp counter uses a common Europe / rest-of-world split that you should check against your operator.
 - Old binary Excel `.xls` files are not supported; save them as `.xlsx` or CSV.
-- The PDF uses the standard Helvetica font. Finnish, Swedish and Western European letters print correctly; rarer characters are converted to their nearest equivalent (ł → l, ő → o).
+- The standard fonts (Helvetica, Times, Courier) print Finnish, Swedish and other Western European letters correctly; rarer characters are converted to their nearest equivalent (ł → l, ő → o). Load your own TrueType font if you need other scripts. OpenType/CFF (`.otf`) and web fonts (`.woff`) cannot be embedded.

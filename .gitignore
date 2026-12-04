@@ -2,16 +2,32 @@
 node_modules/
 dist/
 coverage/
+*.tsbuildinfo
 
-# Local env (Google client id etc.)
-.env.local
-.env.*.local
+# Environment & credentials – never commit
+.env
+.env.*
+!.env.example
+client_secret*.json
+credentials*.json
+*.pem
+*.key
 
-# Generated / personal files
+# Personal data and generated files
 *.pdf
 *.csv
+*.xlsx
+*.ods
+*.ttf
+*.otf
+
+# Logs
+*.log
+npm-debug.log*
 
 # OS / editor
 .DS_Store
+Thumbs.db
 .idea/
 .vscode/
+*.swp

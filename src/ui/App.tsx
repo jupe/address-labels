@@ -29,6 +29,8 @@ import { StampsCard } from "./Stamps";
 
 const browserLangs = typeof navigator !== "undefined" ? navigator.languages ?? [navigator.language] : ["en"];
 
+store.migrateLegacyKeys();
+
 function initialSettings(): Settings {
   const home = guessHomeCountry(browserLangs);
   return store.loadSettings({

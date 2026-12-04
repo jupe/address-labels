@@ -1,9 +1,30 @@
 {
-  "name": "postaddrprinter",
+  "name": "address-labels",
   "version": "0.1.0",
   "private": true,
-  "description": "Print postal address labels on A4 label sheets from Google Contacts labels – a single-file web app",
+  "description": "Print address labels for postcards from Google Contacts, spreadsheets or pasted text – a private, single-file web app that runs entirely in the browser",
+  "homepage": "https://jupe.github.io/address-labels/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jupe/address-labels.git"
+  },
+  "bugs": {
+    "url": "https://github.com/jupe/address-labels/issues"
+  },
+  "keywords": [
+    "address-labels",
+    "label-sheet",
+    "postcards",
+    "pdf",
+    "google-contacts",
+    "avery",
+    "preact",
+    "single-file"
+  ],
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

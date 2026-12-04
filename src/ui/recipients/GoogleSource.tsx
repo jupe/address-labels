@@ -7,7 +7,7 @@ import { Button, Field, focusOnce } from "../kit";
 import { errorText, useApp } from "../state";
 
 const BUILD_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined) ?? "";
-const SETUP_URL = "https://github.com/jupe/postaddrprinter#setting-up-the-google-connection";
+const SETUP_URL = "https://github.com/jupe/address-labels#setting-up-the-google-connection";
 
 export function GoogleSource({ onFetched }: { onFetched: (r: FetchResult, labelNames: string[]) => void }) {
   const { t } = useI18n();
