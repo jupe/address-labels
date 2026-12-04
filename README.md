@@ -7,22 +7,28 @@ A web app that runs entirely in the browser. It fetches postal addresses from a 
 
 ## Features
 
-- **Google sign-in** (read-only, `contacts.readonly`). Pick one or more contact labels; the same person appears only once.
-- **Recipients:** tick or untick people, edit an address for this print only, add addresses by hand, import and export CSV (including Google Contacts' own CSV export, so you can work without signing in).
-- **Label sheets:** 20 ready-made sheets (Avery L71xx, Avery Zweckform 34xx/36xx, US Letter 5160/5163, 70 × 36 mm X2125X). Search by product code, compatible code or size.
-- **Custom sheets:** an editor for columns, rows, label size, gaps, margins and inner margin. Sheets can be exported and imported as JSON.
-- **Live preview** in true millimetres. Click a label to mark it as already used; addresses move on to the next free labels. Partly used sheets work too ("skip from start").
-- **Text sizing:** the largest font that fits is chosen automatically, down to a minimum; anything that still doesn't fit is shortened with "…" and shown in red in the preview.
-- **Address formatting** follows Posti's rules ("00100 HELSINKI"); foreign addresses get the country in capitals.
-- **Printing:** the browser print dialog, or a PDF download. A calibration page and X/Y offsets let you correct printer alignment.
+- **Languages:** Finnish, English, German and Portuguese. The app follows the browser language and can be switched from the top bar.
+- **Privacy first:** no server, no analytics, no cookies. Everything is stored only in this browser's local storage, and **Delete all saved data** wipes it in one click.
+- **Recipients from anywhere:**
+  - **Google Contacts:** one or more contact labels, read-only, duplicates merged.
+  - **Files:** CSV/TSV, Excel `.xlsx` and LibreOffice `.ods` by drag & drop. Column headings in Finnish, English, German, Portuguese and Swedish are recognised, as is Google's/Outlook's own CSV export. A column-matching dialog lets you fix the guesses.
+  - **Paste:** cells copied from Excel/Sheets, or free text with one address per block separated by empty lines.
+  - **By hand:** add or correct any address in a form with country autocomplete, or write the label text freely. Edits never touch your Google contacts.
+- **Checks:** entries missing a street, postal code or city, or with an unrecognised country, are flagged and can be filtered.
+- **Label sheets:** 20 ready-made sheets (Avery L71xx, Avery Zweckform 34xx/36xx, US Letter 5160/5163, 70 × 36 mm X2125X), searchable by product code or size, plus an editor for custom sheets (JSON import/export).
+- **Live preview** in real millimetres. Click a label to mark it as already used; partly used sheets work too.
+- **Addresses formatted** by Posti/UPU rules ("00100 HELSINKI", foreign country in capitals).
+- **Stamp counter:** how many stamps to buy per zone (domestic / Europe / rest of the world, or domestic / international). You can enter stamps per card, stamps already owned, stamps per sheet and price; a per-country breakdown is shown.
+- **Printing:** the browser print dialog or a PDF download, a calibration page, and X/Y offsets to correct printer alignment.
+- Light and dark themes; works on phones too.
 
 ## Usage
 
 1. Open the app (GitHub Pages or `dist/index.html`).
-2. **Step 1:** enter your OAuth client ID once (see below), sign in and choose a label, then select **Hae osoitteet** (fetch addresses).
-3. **Step 2:** check the recipients.
-4. **Step 3:** choose a label sheet.
-5. The first time, print the **calibration page** on plain paper, hold it against a label sheet up to the light, and correct with **Siirto X/Y** (offset X/Y) if needed.
+2. **Step 1 – Recipients:** fetch them from Google, drop a spreadsheet, paste, or add by hand. Check any flagged entries.
+3. **Step 2 – Label sheet:** pick your sheet. Under *Print settings* you can set the sending country, skip already-used labels, and so on.
+4. **Step 3 – Preview:** check the result. The **Stamps** card tells you how many stamps to buy.
+5. The first time, print the **calibration page** on plain paper, hold it against a label sheet up to the light, and correct with **Shift X/Y** if needed.
 6. **Print.** In the print dialog, choose **100 % / Actual size**, not "Fit to page".
 
 ## Setting up the Google connection
@@ -70,11 +76,20 @@ src/
     presets.ts   # built-in label sheets
     plan.ts      # placing addresses and text on labels (shared by PDF and preview)
     pdf.ts       # jsPDF rendering, calibration page
-    csv.ts       # CSV import/export
+    countries.ts # country names in many languages, zones
+    importer.ts  # column matching, pasted text
+    spreadsheet.ts # .xlsx / .ods / CSV readers
+    stamps.ts    # stamp counter
+    csv.ts       # CSV parse/export
     storage.ts   # localStorage
+  i18n/        # fi / en / de / pt dictionaries (en is the reference)
   google/      # Google Identity Services + People API
   ui/          # Preact components
 ```
+
+### Adding a language
+
+Copy `src/i18n/en.ts` to a new file, translate it, and register it in `src/i18n/index.ts` (`LANGUAGES`, `DICTIONARIES`). The compiler and `npm test` check that no key or placeholder is missing.
 
 ### Adding a label sheet
 
@@ -93,4 +108,6 @@ The repository includes `.github/workflows/pages.yml`:
 
 - A browser cannot print without the print dialog. The **100 %** setting matters: a scaled print misses the labels.
 - Safari cannot print a PDF from a hidden frame, so the PDF opens in a new tab for printing.
+- Postage zones and prices differ between postal operators; the stamp counter uses a common Europe / rest-of-world split that you should check against your operator.
+- Old binary Excel `.xls` files are not supported; save them as `.xlsx` or CSV.
 - The PDF uses the standard Helvetica font. Finnish, Swedish and Western European letters print correctly; rarer characters are converted to their nearest equivalent (ł → l, ő → o).
