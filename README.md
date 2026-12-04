@@ -48,23 +48,31 @@ Print address labels for postcards and letters. Recipients can come from **Googl
 
 ## Setting up the Google connection
 
-The app needs your own OAuth client ID. It's free and you only do this once:
+The app needs an OAuth client ID. It's free, and you only do this once. If you deploy the app for others with `GOOGLE_CLIENT_ID` set (see below), they don't need to do anything.
 
-1. Go to <https://console.cloud.google.com/> → create a project (e.g. "Address labels").
-2. **APIs & Services → Library** → search for **Google People API** → **Enable**.
-3. **APIs & Services → OAuth consent screen** (Google Auth Platform):
-   - User type: **External**, app name e.g. "Address labels", your own email address as the contact.
-   - Scopes: add `.../auth/contacts.readonly`.
-   - **Test users:** add the Google account(s) whose contacts you will read.
-   - Leave the app in **Testing** status. Personal use needs no verification from Google.
-4. **APIs & Services → Credentials → Create credentials → OAuth client ID**
-   - Type: **Web application**
-   - **Authorized JavaScript origins:** the address(es) the app is opened from, for example
+All of this is at <https://console.cloud.google.com/>. Google renames menus now and then, so the wording may differ slightly.
+
+1. **Create a project.** Use the project picker at the top → **New project**, give it a name (e.g. "Address labels"), then **Create**, and make sure the new project is selected.
+2. **Enable the People API.** Go to **APIs & Services → Library**, search for **People API**, open **Google People API** and click **Enable**. (The old "Contacts API" was shut down; People API replaced it. Its "Google Enterprise API" label does not mean it is paid.)
+3. **Start the Google Auth Platform.** Go to **APIs & Services → OAuth consent screen**, or search for "Google Auth Platform". Click **Get started** and fill in the wizard:
+   - **App information:** app name (e.g. "Address labels") and your email as the user support email → **Next**
+   - **Audience:** **External** → **Next**
+   - **Contact information:** your email → **Next**
+   - **Finish:** accept the user data policy → **Continue** → **Create**
+4. **Create the client.** In Google Auth Platform → **Clients** → **Create client**:
+   - **Application type:** Web application
+   - **Name:** anything, e.g. "Address labels web"
+   - **Authorized JavaScript origins → Add URI**, once for each address the app is opened from. Give only the scheme and host, with no path or trailing slash:
      - `https://<user>.github.io` (GitHub Pages)
      - `http://localhost:5173` (local development)
-   - No redirect URI is needed.
-5. Copy the **Client ID** (`…apps.googleusercontent.com`) and paste it into the app (step 1). It is stored only in that browser.
-   - Alternatively, build it into the app with the environment variable `VITE_GOOGLE_CLIENT_ID` (see `.env.example`), or on GitHub Pages with the repository variable `GOOGLE_CLIENT_ID`.
+   - **Authorized redirect URIs:** leave empty
+   - **Create**, then copy the **Client ID** (`…apps.googleusercontent.com`). No client secret is needed.
+5. **Allow reading contacts.** Go to **Data Access** → **Add or remove scopes**. Find `.../auth/contacts.readonly` (Google People API, "See and download your contacts"), or paste `https://www.googleapis.com/auth/contacts.readonly` under **Manually add scopes** → **Add to table**. Tick it, click **Update**, then **Save**.
+6. **Add test users.** Go to **Audience** → **Test users** → **Add users**, enter the Google account(s) whose contacts will be read (yours too), then **Save**. Leave the **Publishing status** as **Testing**. Personal use needs no verification from Google, and up to 100 test users are allowed.
+7. **Use the client ID.** Paste it into the app (step 1, _Google Contacts_). It is stored only in that browser.
+   - Alternatively, build it into the app with the environment variable `VITE_GOOGLE_CLIENT_ID` (see `.env.example`), or on GitHub Pages with the repository variable `GOOGLE_CLIENT_ID`. Users then see only the sign-in button.
+
+Changes to origins can take a few minutes to take effect. An `origin_mismatch` error means the address in the browser is not in the client's authorized JavaScript origins.
 
 > The client ID is **not** a secret; it is always visible in the browser. A client secret is neither needed nor used.
 >
