@@ -13,7 +13,8 @@ export type ErrorCode =
   | "import.legacyXls"
   | "import.unreadable"
   | "import.empty"
-  | "print.failed";
+  | "print.failed"
+  | "backup.invalid";
 
 export class AppError extends Error {
   constructor(

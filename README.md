@@ -30,6 +30,8 @@ Print address labels for postcards and letters. Recipients can come from **Googl
 - **Sorting** by name, last name, postal code or country. The order applies to the printed labels too, and postal-code and country orders put domestic mail first.
 - **vCard contacts (.vcf):** import contact files from the iPhone or Mac Contacts app, iCloud, Google Contacts, Outlook or Android. On iPhone: in Contacts, open Lists, touch and hold a list and choose Export. Contacts already on the list are not added twice.
 - **Pick from the phone:** on Android (Chrome) a **Phone** tab opens the phone's own contact picker. Only the people you pick, with their names and postal addresses, come to the app. The tab appears only in browsers that support picking contacts.
+- **Households and duplicates:** people at the same address can share one label ("Liisa ja Pekka Virtanen"), saving labels and stamps, and the same name on the list twice (e.g. from Google and a vCard file) is flagged. You review each suggestion; a combined label can be split again, and fetching contacts again does not bring back the people it replaced.
+- **Backup and restore:** save all lists, sent marks, settings, own label sheets and your font as one file, and restore it on another device or browser, or in the offline version. Restoring can add to your lists or replace everything.
 - **Contacts with several addresses** (home, work, cottage…): pick the one to use per contact. The choice survives fetching contacts again.
 - **Checks:** entries missing a street, postal code or city, or with an unrecognised country, are flagged and can be filtered.
 - **Label sheets:** 20 ready-made sheets (Avery L71xx, Avery Zweckform 34xx/36xx, US Letter 5160/5163, 70 × 36 mm X2125X), searchable by product code or size, plus an editor for custom sheets (JSON import/export).
@@ -129,6 +131,7 @@ src/
     spreadsheet.ts # .xlsx / .ods / CSV readers
     stamps.ts    # stamp counter
     lists.ts     # named lists and "sent" tracking
+    households.ts # households and duplicates
     vcard.ts     # vCard (.vcf) import
     picked.ts    # phone contact picker
     sort.ts      # list and print order

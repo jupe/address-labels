@@ -12,6 +12,10 @@ export interface RecipientList {
   sent: Record<string, string>;
   created: string;
   updated: string;
+  /** Household and duplicate suggestions the user answered "keep separate" to. */
+  dismissed?: string[];
+  /** Ids removed as duplicates, so fetching contacts again does not bring them back. */
+  absorbed?: string[];
 }
 
 export interface ListsState {
@@ -30,10 +34,15 @@ export function newList(name = "", addresses: Address[] = []): RecipientList {
 
 /** Next year's list: the same recipients, all selected, nothing marked as sent. */
 export function duplicateList(l: RecipientList, name: string): RecipientList {
-  return newList(
-    name,
-    l.addresses.map((a) => ({ ...a })),
-  );
+  // Answers about households and duplicates carry over; sent marks do not.
+  return {
+    ...newList(
+      name,
+      l.addresses.map((a) => ({ ...a })),
+    ),
+    dismissed: [...(l.dismissed ?? [])],
+    absorbed: [...(l.absorbed ?? [])],
+  };
 }
 
 /** Drop selections and sent marks of addresses that are no longer on the list. */
@@ -85,6 +94,8 @@ export function normalizeLists(raw: unknown): ListsState | null {
         sent: l.sent && typeof l.sent === "object" ? l.sent : {},
         created: l.created ?? now(),
         updated: l.updated ?? now(),
+        dismissed: Array.isArray(l.dismissed) ? l.dismissed.filter((k) => typeof k === "string") : [],
+        absorbed: Array.isArray(l.absorbed) ? l.absorbed.filter((k) => typeof k === "string") : [],
       }),
     );
   if (!lists.length) return null;

@@ -13,6 +13,8 @@ import { useApp } from "../state";
 import { AddressDialog } from "./AddressDialog";
 import { csvHeaders } from "./headers";
 import { ListSwitcher } from "./ListSwitcher";
+import { MergeDialog, useSuggestions } from "./MergeDialog";
+import { separateHousehold } from "../../core/households";
 
 const FIELDS = ["name", "street", "extended", "poBox", "postalCode", "city", "region", "country", "countryCode"] as const;
 
@@ -26,6 +28,10 @@ export function RecipientList({ withoutAddress }: { withoutAddress: string[] }) 
   const [onlyIssues, setOnlyIssues] = useState(false);
   const [editing, setEditing] = useState<{ address: Address; isNew: boolean } | null>(null);
   const [menu, setMenu] = useState(false);
+  const [merging, setMerging] = useState(false);
+  const suggestions = useSuggestions();
+  const nHouseholds = suggestions.filter((s) => s.kind === "household").length;
+  const nDuplicates = suggestions.length - nHouseholds;
   const menuRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!menu) return;
@@ -98,6 +104,21 @@ export function RecipientList({ withoutAddress }: { withoutAddress: string[] }) 
           <p>{withoutAddress.join(", ")}</p>
         </details>
       )}
+      {suggestions.length > 0 && (
+        <div class="callout info suggest">
+          <Icon name="users" size={16} />
+          <span class="grow">
+            {[
+              ...(nHouseholds ? [t("merge.bannerHouseholds", { n: nHouseholds })] : []),
+              ...(nDuplicates ? [t("merge.bannerDuplicates", { n: nDuplicates })] : []),
+            ].join(" · ")}
+          </span>
+          <Button size="sm" onClick={() => setMerging(true)}>
+            {t("merge.review")}
+          </Button>
+        </div>
+      )}
+      {merging && <MergeDialog onClose={() => setMerging(false)} />}
 
       <div class="list-toolbar">
         <div class="search-box grow">
@@ -236,6 +257,11 @@ export function RecipientList({ withoutAddress }: { withoutAddress: string[] }) 
                         {flagEmoji(dest)}
                       </span>
                     )}
+                    {!!a.members?.length && (
+                      <span class="tag neutral" title={a.members.map((m) => m.name).join(", ")}>
+                        <Icon name="users" size={12} /> {a.members.length}
+                      </span>
+                    )}
                     {(a.alternatives?.length ?? 0) > 1 && (
                       <span class="tag neutral" title={t("alt.tagTitle", { n: a.alternatives!.length })}>
                         <Icon name="home" size={12} /> {a.alternatives![a.altIndex ?? 0]?.label}
@@ -285,6 +311,10 @@ export function RecipientList({ withoutAddress }: { withoutAddress: string[] }) 
           homeCountry={home}
           onSave={save}
           onDelete={() => remove(editing.address.id)}
+          onSeparate={() => {
+            setList(separateHousehold(list, editing.address.id));
+            setEditing(null);
+          }}
           onClose={() => setEditing(null)}
         />
       )}

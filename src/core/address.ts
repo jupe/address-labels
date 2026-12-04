@@ -26,6 +26,8 @@ export interface Address {
   altIndex?: number;
   /** The user chose `altIndex` (kept when contacts are fetched again). */
   altPicked?: boolean;
+  /** A combined label for one household: the recipients it was made from. */
+  members?: Address[];
 }
 
 export const POSTAL_FIELDS = ["street", "extended", "poBox", "postalCode", "city", "region", "country", "countryCode"] as const;
