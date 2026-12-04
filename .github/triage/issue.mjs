@@ -40,7 +40,8 @@ export function readIssue(repo, number) {
     })),
   };
   // What the decision is based on. Labels are left out: apply.mjs reads them fresh.
-  ctx.version = JSON.stringify([ctx.open, ctx.title, ctx.body, ctx.comments.map((c) => c.id)]);
+  // Comment ids and texts: an edited comment changes the version too.
+  ctx.version = JSON.stringify([ctx.open, ctx.title, ctx.body, ctx.comments.map((c) => [c.id, c.body])]);
   return ctx;
 }
 
@@ -49,4 +50,18 @@ export function lastAgentWord(ctx) {
   const last = ctx.comments.at(-1);
   if (!last?.decision) return null;
   return { decision: last.decision, complete: ctx.labels.includes(LABELS[last.decision]) };
+}
+
+/**
+ * What a run does with the issue: "triage" (ask the model), "resume" (the
+ * agent commented but its label is missing) or "skip". A daily run skips
+ * issues where the agent's answer is the last word and complete; any other
+ * event (a new or edited comment or issue, a manual run) triages again.
+ */
+export function modeOf(ctx, event) {
+  if (!ctx.open) return "skip";
+  const agent = lastAgentWord(ctx);
+  if (agent && !agent.complete) return "resume";
+  if (agent && event === "schedule") return "skip";
+  return "triage";
 }

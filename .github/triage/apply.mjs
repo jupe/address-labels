@@ -67,6 +67,7 @@ export function sanitize(text) {
   const allowed = (url) => /^https:\/\/(jupe\.github\.io\/address-labels|github\.com\/jupe\/address-labels)([/?#]|$)/.test(url);
   return text
     .replace(/<[^>]*>/g, "")
+    .replace(/[<>]/g, "")
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
     .replace(/\[([^\]]*)\]\(([^)\s]*)[^)]*\)/g, (m, label, url) => (allowed(url) ? m : label))
     .replace(/\b(?:https?|ftp):\/\/[^\s)>\]]+/gi, (url) => (allowed(url) ? url : "(link removed)"))
