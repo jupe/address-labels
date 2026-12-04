@@ -1,14 +1,18 @@
 # Automates Dependabot pull requests:
 # - minor and patch updates of npm packages are set to auto-merge; they
-#   merge once CI passes and Copilot code review approves (see the ruleset);
+#   merge once CI passes and Copilot code review approves (see the ruleset).
+#   Checked again whenever Dependabot updates the PR; auto-merge is turned
+#   off if the update no longer qualifies (e.g. the maintainers changed);
 # - a major npm update becomes an issue, so it can be planned and done as a
-#   change of its own (the triage agent picks it up);
+#   change of its own (the triage agent picks it up). Dependabot's PR is
+#   closed, which frees its slot and stops it from proposing that version
+#   again until the next major version;
 # - GitHub Actions updates change workflows and are left to the owner.
 name: Dependabot
 
 on:
   pull_request_target:
-    types: [opened, reopened]
+    types: [opened, reopened, synchronize, edited]
 
 permissions: {}
 
@@ -26,6 +30,7 @@ jobs:
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
 
       - name: Auto-merge minor and patch npm updates
+        id: auto
         if: >-
           steps.meta.outputs.package-ecosystem == 'npm_and_yarn' &&
           steps.meta.outputs.update-type != 'version-update:semver-major' &&
@@ -34,6 +39,15 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_URL: ${{ github.event.pull_request.html_url }}
         run: gh pr merge --auto --squash "$PR_URL"
+
+      - name: Turn auto-merge off if the update no longer qualifies
+        if: steps.auto.outcome == 'skipped' && github.event.pull_request.auto_merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          gh pr merge --disable-auto "$PR_URL"
+          gh pr comment "$PR_URL" --body "Auto-merge turned off: this update no longer qualifies (major version, other ecosystem or changed maintainers). The owner decides."
 
       - name: Turn a major npm update into an issue
         if: >-
@@ -49,8 +63,11 @@ jobs:
           DEP_TYPE: ${{ steps.meta.outputs.dependency-type }}
         run: |
           title="Upgrade $DEPS to $TO"
-          if [ "$(gh issue list --state open --label dependencies --search "\"$title\" in:title" --json number --jq length)" != "0" ]; then
-            echo "An issue for this upgrade is already open."
+          # A failing lookup fails the job (bash -e), rather than looking like "no issue".
+          existing=$(gh issue list --state open --label dependencies --search "\"$title\" in:title" --json url --jq '.[0].url // ""')
+          if [ -n "$existing" ]; then
+            echo "An issue for this upgrade is already open: $existing"
+            gh pr close "$PR_URL" --comment "Major upgrade, tracked in $existing."
             exit 0
           fi
           body=$(printf '%s\n' \
@@ -63,6 +80,6 @@ jobs:
             "- Upgrade, fix what breaks, and keep all checks passing without weakening tests." \
             "- Check the app in Chromium and WebKit, including printing to PDF and the offline copy." \
             "" \
-            "When the upgrade is merged, close Dependabot's pull request.")
-          gh issue create --title "$title" --label dependencies --body "$body"
-          gh pr comment "$PR_URL" --body "Major upgrade: tracked as an issue so it can be planned and tested. Not merged automatically."
+            "Dependabot's pull request was closed so it does not hold an update slot; do the upgrade in a pull request of its own.")
+          issue=$(gh issue create --title "$title" --label dependencies --body "$body")
+          gh pr close "$PR_URL" --comment "Major upgrade: tracked in $issue so it can be planned and tested. Closed here, so Dependabot does not propose this major version again; it proposes the next one when it is released."
