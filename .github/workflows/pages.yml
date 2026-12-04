@@ -33,9 +33,13 @@ jobs:
           SHA: ${{ github.sha }}
         run: |
           if [ "$EVENT" != "schedule" ]; then echo "deploy=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          deployed=$(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=github-pages&per_page=1" --jq '.[0].sha // ""')
-          echo "Deployed: ${deployed:-none}, main: $SHA"
-          if [ "$deployed" = "$SHA" ]; then echo "deploy=false" >> "$GITHUB_OUTPUT"; else echo "deploy=true" >> "$GITHUB_OUTPUT"; fi
+          # Skip only if this commit was deployed successfully; a failed or
+          # cancelled deployment is tried again.
+          id=$(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=github-pages&sha=$SHA&per_page=1" --jq '.[0].id // ""')
+          state=""
+          if [ -n "$id" ]; then state=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses?per_page=1" --jq '.[0].state // ""'); fi
+          echo "main: $SHA, its latest deployment: ${state:-none}"
+          if [ "$state" = "success" ]; then echo "deploy=false" >> "$GITHUB_OUTPUT"; else echo "deploy=true" >> "$GITHUB_OUTPUT"; fi
 
   build:
     needs: changed
