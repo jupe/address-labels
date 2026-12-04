@@ -52,6 +52,7 @@ Pull requests are reviewed by Copilot and merged automatically once CI passes an
 - After opening a pull request, turn on auto-merge: `gh pr merge <number> --auto --squash`. Never merge in any other way, and never use admin rights to bypass the rules.
 - **Do not turn on auto-merge** when the pull request touches `.github/**`, `AGENTS.md`, `CLAUDE.md`, `public/sw.js`, `public/privacy.html`, `public/terms.html`, `index.html`, `vite.config.ts`, `src/google/**`, or adds or upgrades a runtime dependency. Say in the description that it needs the owner's review.
 - Answer every review comment: fix it, or reply with the reason it does not apply. Resolve a thread only after it has been addressed. Never dismiss a review or re-request one to get around it.
+- Dependency updates: Dependabot proposes updates a week after release. Minor and patch npm updates merge automatically after CI and Copilot review; a major update becomes an issue and is done as its own pull request; GitHub Actions updates are merged by the owner. Never add a new runtime dependency without the owner's agreement in the issue.
 - If CI fails, fix the cause. Never skip, delete or weaken tests or checks to make CI pass.
 - Never change repository settings, rulesets, these instructions or the review rules in `.github/copilot-instructions.md` unless the owner asked for that change in their own words.
 - Keep each pull request to one topic and small enough to review; the description must match the diff.
