@@ -41,12 +41,12 @@ const ALIASES: Record<Exclude<ColumnField, "ignore">, string[]> = {
   lastName: ["last name", "family name", "surname", "lastname", "sukunimi", "nachname", "familienname", "apelido", "sobrenome", "ultimo nome", "efternamn"],
   company: ["company", "organization", "organisation", "organization name", "organization 1 name", "yritys", "organisaatio", "firma", "unternehmen", "empresa", "foretag"],
   street: ["street", "street address", "address", "address 1", "address line 1", "address 1 street", "home street", "katuosoite", "osoite", "lahiosoite", "katu", "strasse", "strasse und hausnummer", "anschrift", "adresse", "rua", "morada", "endereco", "logradouro", "gatuadress", "adress"],
-  street2: ["street2", "address 2", "address line 2", "extended", "extended address", "address 1 extended address", "home street 2", "lisarivi", "lisaosoite", "c o", "adresszusatz", "zusatz", "complemento", "morada 2", "endereco 2", "c o adress"],
+  street2: ["street2", "address 2", "address line 2", "extended", "extended address", "address 1 extended address", "home street 2", "lisarivi", "lisaosoite", "c o", "adresszusatz", "zusatz", "complemento", "morada 2", "endereco 2", "c o adress", "lisarivi c o", "address line 2 c o", "adresszusatz c o", "morada linha 2 a c"],
   poBox: ["po box", "pobox", "post office box", "address 1 po box", "postilokero", "pl", "postfach", "apartado", "caixa postal", "box"],
   postalCode: ["postal code", "postalcode", "postcode", "post code", "zip", "zip code", "zipcode", "address 1 postal code", "home postal code", "postinumero", "postinro", "plz", "postleitzahl", "codigo postal", "cod postal", "cep", "postnummer"],
   city: ["city", "town", "locality", "address 1 city", "home city", "kaupunki", "postitoimipaikka", "toimipaikka", "paikkakunta", "kunta", "ort", "stadt", "wohnort", "cidade", "localidade", "municipio", "ort stad", "postort", "stad"],
   postalCity: ["postal city", "zip city", "postinumero ja toimipaikka", "postinumero ja postitoimipaikka", "plz ort", "plz und ort", "codigo postal e localidade", "postnummer och ort"],
-  region: ["region", "state", "province", "county", "address 1 region", "home state", "alue", "maakunta", "osavaltio", "bundesland", "estado", "distrito", "regiao", "provincia", "lan"],
+  region: ["region", "state", "province", "county", "address 1 region", "home state", "alue", "maakunta", "osavaltio", "bundesland", "estado", "distrito", "regiao", "provincia", "lan", "osavaltio alue", "state region", "bundesland region", "estado regiao"],
   country: ["country", "country region", "country code", "address 1 country", "home country region", "maa", "valtio", "maakoodi", "land", "staat", "pais", "codigo pais"],
   fullAddress: ["formatted address", "address 1 formatted", "full address", "kokonainen osoite", "koko osoite", "osoite kokonaan", "vollstandige adresse", "endereco completo", "morada completa", "fullstandig adress"],
 };
@@ -58,6 +58,8 @@ export function guessField(header: string): ColumnField {
   const h = norm(header);
   if (!h) return "ignore";
   if (LOOKUP.has(h)) return LOOKUP.get(h)!;
+  // "<country> ISO" in any language (our own CSV export).
+  if (h === "iso" || h.endsWith(" iso")) return "country";
   // Outlook/Google "Address 2 - …" columns belong to a second address: ignore.
   if (/^address [2-9]/.test(h)) return "ignore";
   return "ignore";

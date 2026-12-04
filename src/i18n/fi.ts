@@ -4,7 +4,6 @@ export const fi: Messages = {
   "app.title": "Osoitetarrat",
   "app.tagline": "Yhteystiedoista tarra-arkille",
   "lang.label": "Kieli",
-  "lang.auto": "Selaimen kieli",
 
   "common.cancel": "Peruuta",
   "common.close": "Sulje",

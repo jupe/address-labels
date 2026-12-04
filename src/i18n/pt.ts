@@ -5,7 +5,6 @@ export const pt: Messages = {
   "app.title": "Etiquetas de endereço",
   "app.tagline": "Dos seus contactos para a folha de etiquetas",
   "lang.label": "Idioma",
-  "lang.auto": "Idioma do navegador",
 
   "common.cancel": "Cancelar",
   "common.close": "Fechar",

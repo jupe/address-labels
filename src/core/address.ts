@@ -15,8 +15,11 @@ export interface Address {
   countryCode: string;
   /** Hand-edited label lines; when non-empty they are printed as-is. */
   lines?: string[];
-  /** Where the address came from, e.g. "google" | "manual" | "csv" | "demo". */
+  /** Where the address came from, e.g. "google" | "manual" | "file" | "paste" | "demo". */
   source?: string;
+  /** Changed by hand in this app; `original` keeps the imported version for "restore". */
+  edited?: boolean;
+  original?: Omit<Address, "original">;
 }
 
 let counter = 0;

@@ -5,7 +5,6 @@ export const en = {
   "app.title": "Address labels",
   "app.tagline": "From your contacts to a label sheet",
   "lang.label": "Language",
-  "lang.auto": "Browser language",
 
   "common.cancel": "Cancel",
   "common.close": "Close",

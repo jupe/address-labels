@@ -4,7 +4,6 @@ export const de: Messages = {
   "app.title": "Adressetiketten",
   "app.tagline": "Von Ihren Kontakten auf den Etikettenbogen",
   "lang.label": "Sprache",
-  "lang.auto": "Browsersprache",
 
   "common.cancel": "Abbrechen",
   "common.close": "Schließen",
