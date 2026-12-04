@@ -33,6 +33,20 @@ export const en = {
   "footer.source": "Source code",
   "footer.privacyPolicy": "Privacy policy",
   "footer.terms": "Terms of service",
+  "source.phone": "Phone",
+  "phone.intro":
+    "Choose recipients straight from this phone's contacts. The phone opens its own contact picker, and you can pick several people at once.",
+  "phone.pick": "Choose contacts",
+  "phone.picking": "Waiting for your choice…",
+  "phone.none": "The chosen contacts have no postal addresses.",
+  "phone.privacy":
+    "Only the people you pick, and only their names and postal addresses, come to this app. They are saved in this browser only.",
+  "contacts.added": { one: "Added 1 address.", other: "Added {n} addresses." },
+  "contacts.allKnown": "Everyone in it is already on the list.",
+  "addrType.home": "Home",
+  "addrType.work": "Work",
+  "addrType.other": "Other",
+  "file.vcardHint": "On iPhone: in Contacts, open Lists, touch and hold a list and choose Export to get a .vcf file.",
   "offline.download": "Offline version",
   "offline.downloadTitle":
     "Download the whole app as one HTML file. Save it anywhere and open it in a browser: it works without a network.",
@@ -89,7 +103,7 @@ export const en = {
   "file.drop": "Drop a file here",
   "file.or": "or",
   "file.browse": "choose a file",
-  "file.formats": "CSV, Excel (.xlsx), LibreOffice (.ods) or text. Column headings in any language are recognised.",
+  "file.formats": "CSV, Excel (.xlsx), LibreOffice (.ods), vCard (.vcf) or text. Column headings in any language are recognised.",
   "file.template": "Download a template",
   "file.reading": "Reading…",
 

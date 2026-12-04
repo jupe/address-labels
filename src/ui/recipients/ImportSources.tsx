@@ -1,8 +1,11 @@
-import { useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import { emptyAddress, type Address } from "../../core/address";
 import { exportCsv } from "../../core/csv";
 import { parsePaste } from "../../core/importer";
-import { readSpreadsheet, type Rows } from "../../core/spreadsheet";
+import { readSpreadsheet, readText, type Rows } from "../../core/spreadsheet";
+import { looksLikeVcard, parseVcards, type VcardResult } from "../../core/vcard";
+import { canPickAddresses, pickContacts, pickedToAddresses } from "../../core/picked";
+import type { Key } from "../../i18n";
 import { AppError } from "../../core/errors";
 import { useI18n } from "../../i18n";
 import { downloadText, pickFile } from "../files";
@@ -12,18 +15,48 @@ import { errorText, useApp } from "../state";
 import { csvHeaders } from "./headers";
 
 const ACCEPT =
-  ".csv,.tsv,.txt,.xlsx,.xlsm,.ods,.xls,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.oasis.opendocument.spreadsheet";
+  ".csv,.vcf,.vcard,text/vcard,text/x-vcard,.tsv,.txt,.xlsx,.xlsm,.ods,.xls,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.oasis.opendocument.spreadsheet";
 
-export function FileSource({ onRows }: { onRows: (rows: Rows, source: string) => void }) {
+/** Contacts read from a vCard file, pasted vCard text or the phone's contact picker. */
+export type OnContacts = (r: VcardResult) => void;
+
+const isVcardFile = (f: File) => /\.(vcf|vcard)$/i.test(f.name) || /vcard/i.test(f.type);
+
+/** "Home" / "Work" / "Other" in the UI language, for contacts with several addresses. */
+export function useTypeLabel() {
+  const { t } = useI18n();
+  return (k: "home" | "work" | "other") => t(`addrType.${k}` as Key);
+}
+
+/** Whether the browser offers its contact picker with postal addresses (Chrome on Android). */
+export function useCanPickContacts(): boolean {
+  const [can, setCan] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void canPickAddresses().then((v) => live && setCan(v));
+    return () => {
+      live = false;
+    };
+  }, []);
+  return can;
+}
+
+export function FileSource({ onRows, onContacts }: { onRows: (rows: Rows, source: string) => void; onContacts: OnContacts }) {
   const { t, lang } = useI18n();
   const { notify } = useApp();
   const [over, setOver] = useState(false);
   const [busy, setBusy] = useState(false);
+  const typeLabel = useTypeLabel();
 
   async function read(file: File | null | undefined) {
     if (!file) return;
     setBusy(true);
     try {
+      if (isVcardFile(file)) {
+        const r = parseVcards(await readText(file), typeLabel);
+        if (!r.addresses.length && !r.withoutAddress.length) throw new AppError("import.empty");
+        return onContacts(r);
+      }
       const rows = await readSpreadsheet(file);
       if (!rows.length) throw new AppError("import.empty");
       onRows(rows, "file");
@@ -75,6 +108,9 @@ export function FileSource({ onRows }: { onRows: (rows: Rows, source: string) =>
         </p>
         <p class="hint">{t("file.formats")}</p>
       </div>
+      <p class="hint">
+        <Icon name="phone" size={14} /> {t("file.vcardHint")}
+      </p>
       <div class="row end">
         <Button variant="ghost" size="sm" icon="download" onClick={template}>
           {t("file.template")}
@@ -87,15 +123,22 @@ export function FileSource({ onRows }: { onRows: (rows: Rows, source: string) =>
 export function PasteSource({
   onRows,
   onBlocks,
+  onContacts,
 }: {
   onRows: (rows: Rows, source: string) => void;
   onBlocks: (addresses: Address[]) => void;
+  onContacts: OnContacts;
 }) {
   const { t } = useI18n();
   const { notify, settings } = useApp();
   const [text, setText] = useState("");
+  const typeLabel = useTypeLabel();
 
   function read() {
+    if (looksLikeVcard(text)) {
+      onContacts(parseVcards(text, typeLabel));
+      return setText("");
+    }
     const r = parsePaste(text, settings.options.homeCountry);
     if (r.kind === "empty") return notify("info", t("paste.empty"));
     if (r.kind === "table") onRows(r.rows, "paste");
@@ -121,6 +164,42 @@ export function PasteSource({
           {t("paste.read")}
         </Button>
       </div>
+    </div>
+  );
+}
+
+/** Pick recipients with the phone's own contact picker. */
+export function PhoneSource({ onContacts }: { onContacts: OnContacts }) {
+  const { t } = useI18n();
+  const { notify } = useApp();
+  const [busy, setBusy] = useState(false);
+
+  async function pick() {
+    setBusy(true);
+    try {
+      const picked = await pickContacts();
+      if (!picked.length) return;
+      const r = pickedToAddresses(picked);
+      if (!r.addresses.length) return notify("info", t("phone.none"));
+      onContacts(r);
+    } catch (e) {
+      notify("error", errorText(e, t));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div class="stack">
+      <p>{t("phone.intro")}</p>
+      <div>
+        <Button variant="primary" icon="phone" disabled={busy} onClick={pick}>
+          {busy ? t("phone.picking") : t("phone.pick")}
+        </Button>
+      </div>
+      <p class="hint">
+        <Icon name="shield" size={14} /> {t("phone.privacy")}
+      </p>
     </div>
   );
 }
