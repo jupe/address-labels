@@ -56,6 +56,16 @@ Print address labels for postcards and letters. Recipients can come from **Googl
 6. The first time, print the **calibration page** on plain paper, hold it against a label sheet up to the light, and correct with **Shift X/Y** if needed.
 7. **Print.** In the print dialog, choose **100 % / Actual size**, not "Fit to page".
 
+### The same mailing every year
+
+For Christmas cards and other yearly mailings:
+
+1. Open last year's list and choose **New list from this one** (in the list's **⋯** menu). The new list gets next year's name, the same recipients, and no sent marks.
+2. Add new people, or fetch your Google contact labels again. People you combined into one household label or removed as duplicates are not added back.
+3. If the list shows a household or duplicate suggestion, choose **Review**: people at the same address can share one label.
+4. Print. Afterwards the app offers to mark the printed recipients as sent; **show only these** next to the unsent count shows who is still missing.
+5. Save a **Backup** (at the bottom of the page) so next year's list survives a cleared browser or a new computer.
+
 ## Setting up the Google connection
 
 The app needs an OAuth client ID. It's free, and you only do this once. If you deploy the app for others with `GOOGLE_CLIENT_ID` set (see below), they don't need to do anything.
