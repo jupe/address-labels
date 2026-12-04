@@ -10,7 +10,7 @@ Thanks for helping! Bug reports, new label sheets, translations and code are all
 
 ## Development
 
-Requires Node.js 20 or newer.
+Requires Node.js 24 (the version used in CI).
 
 ```bash
 npm install
@@ -35,8 +35,8 @@ If you have printed a test page on the sheet, mention that in the pull request.
 
 ### A new language
 
-1. Copy `src/i18n/en.ts` to `src/i18n/<code>.ts` and translate the values. Keep `{placeholders}` as they are.
-2. Register the language in `src/i18n/index.ts` (`LANGUAGES` and `DICTIONARIES`).
+1. Copy `src/i18n/fi.ts` to `src/i18n/<code>.ts`, rename the exported `fi` dictionary to your language code, and translate the values using `src/i18n/en.ts` as the reference. Keep `{placeholders}` as they are.
+2. In `src/i18n/index.ts`, import the new dictionary, extend the `Lang` union with the new code, and add entries to `LANGUAGES` and `DICTIONARIES`.
 3. Optionally add column-heading aliases for spreadsheet import in `src/core/importer.ts`.
 
 ### Address formatting for a country
