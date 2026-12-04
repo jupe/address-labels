@@ -1397,7 +1397,7 @@ details.callout p {
   border-radius: 8px;
   background: #fff;
   color: #111;
-  font-family: Helvetica, Arial, sans-serif;
+  font-family: var(--label-font, Helvetica, Arial, sans-serif);
   font-size: 0.84rem;
   line-height: 1.35;
   box-shadow: inset 0 0 0 1px #d6d2c8, var(--shadow-sm);
@@ -1506,6 +1506,15 @@ details.callout p {
 .sheet-list .pad {
   padding: 12px;
 }
+.font-own {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.font-select {
+  min-width: 15em;
+}
 .sheet-editor,
 .options {
   display: flex;
@@ -1560,7 +1569,7 @@ details.callout p {
   stroke-width: 0.4;
 }
 .preview text {
-  font-family: Helvetica, Arial, sans-serif;
+  font-family: var(--label-font, Helvetica, Arial, sans-serif);
   fill: #111;
   white-space: pre;
 }

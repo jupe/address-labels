@@ -2,6 +2,7 @@
 import { createContext } from "preact";
 import { useContext } from "preact/hooks";
 import type { Layout } from "../core/layout";
+import type { CustomFont } from "../core/pdf";
 import type { SavedList, Settings } from "../core/storage";
 import { AppError } from "../core/errors";
 import type { T } from "../i18n";
@@ -21,6 +22,8 @@ export interface AppState {
   custom: Layout[];
   setCustom: (l: Layout[]) => void;
   layouts: Layout[];
+  customFont: CustomFont | null;
+  setCustomFont: (f: CustomFont | null) => boolean;
   notify: (kind: NoticeKind, text: string) => void;
 }
 

@@ -22,9 +22,14 @@ export interface RenderOptions {
   /** Maximum font size in pt; text shrinks to fit down to minFontSize. */
   fontSize: number;
   minFontSize: number;
+  /** Built-in PDF font, or "custom" for the user's own TrueType font. */
+  fontFamily: FontFamily;
   align: Align;
   homeCountry: string;
 }
+
+export const FONT_FAMILIES = ["helvetica", "times", "courier", "custom"] as const;
+export type FontFamily = (typeof FONT_FAMILIES)[number];
 
 export const DEFAULT_OPTIONS: RenderOptions = {
   skip: 0,
@@ -33,8 +38,9 @@ export const DEFAULT_OPTIONS: RenderOptions = {
   outline: false,
   offsetX: 0,
   offsetY: 0,
-  fontSize: 11,
+  fontSize: 12,
   minFontSize: 6,
+  fontFamily: "helvetica",
   align: "block",
   homeCountry: "FI",
 };
@@ -75,6 +81,7 @@ export function normalizeOptions(partial: Partial<RenderOptions> = {}): RenderOp
   o.minFontSize = clamp(Number(o.minFontSize), 3, o.fontSize, Math.min(6, o.fontSize));
   o.usedSlots = Array.isArray(o.usedSlots) ? [...new Set(o.usedSlots.filter((n) => Number.isInteger(n) && n >= 0))] : [];
   if (!["left", "center", "block"].includes(o.align)) o.align = "block";
+  if (!FONT_FAMILIES.includes(o.fontFamily)) o.fontFamily = "helvetica";
   o.homeCountry = (o.homeCountry || "FI").toUpperCase();
   return o;
 }

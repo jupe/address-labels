@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "preact/hooks";
 import type { Address } from "../core/address";
 import { guessHomeCountry } from "../core/countries";
 import { perPage, type Layout } from "../core/layout";
-import { measure, pdfBlob, renderCalibrationPdf, renderPdf } from "../core/pdf";
+import { measure, pdfBlob, renderCalibrationPdf, renderPdf, setCustomFont as useFontInPdf, type CustomFont } from "../core/pdf";
 import { normalizeOptions, planPages } from "../core/plan";
 import { DEFAULT_LAYOUT_ID } from "../core/presets";
 import { currencyFor, summarizeStamps } from "../core/stamps";
@@ -12,6 +12,7 @@ import type { Settings } from "../core/storage";
 import type { FetchResult } from "../google/contacts";
 import { detectLang, I18nContext, isLang, LANGUAGES, makeI18n, type Lang } from "../i18n";
 import { downloadBlob, printPdfBlob, timestamp } from "./files";
+import { fontStack, registerFontFace } from "./fonts";
 import { Icon } from "./icons";
 import { Button, Card, Tabs, Toggle } from "./kit";
 import { Preview } from "./Preview";
@@ -50,6 +51,23 @@ export function App() {
   const [settings, setSettings] = useState(initialSettings);
   const [custom, setCustom] = useState(store.loadCustomLayouts);
   const [list, setList] = useState(store.loadList);
+  const [customFont, setCustomFontState] = useState<CustomFont | null>(() => {
+    const f = store.loadCustomFont();
+    useFontInPdf(f);
+    return f;
+  });
+  const [fontVersion, setFontVersion] = useState(0);
+  useEffect(() => {
+    registerFontFace(customFont)
+      .catch(() => undefined)
+      .finally(() => setFontVersion((v) => v + 1));
+  }, [customFont]);
+  const setCustomFont = (f: CustomFont | null): boolean => {
+    if (!store.saveCustomFont(f)) return false;
+    useFontInPdf(f);
+    setCustomFontState(f);
+    return true;
+  };
   const [notice, setNotice] = useState<Notice | null>(null);
   const [withoutAddress, setWithoutAddress] = useState<string[]>([]);
   const [tab, setTab] = useState<SourceTab>("google");
@@ -96,16 +114,21 @@ export function App() {
   const draft = editor?.draft;
   const draftUsable = !!draft && draft.cols > 0 && draft.rows > 0 && draft.labelWidth > 0 && draft.labelHeight > 0 && draft.cols <= 20 && draft.rows <= 40;
   const layout = draftUsable ? draft! : savedLayout;
-  const options = useMemo(() => normalizeOptions({ ...settings.options, outline }), [settings.options, outline]);
+  const options = useMemo(() => {
+    const o = normalizeOptions({ ...settings.options, outline });
+    // A saved "custom" choice falls back to Helvetica when the font was removed.
+    return o.fontFamily === "custom" && !customFont ? { ...o, fontFamily: "helvetica" as const } : o;
+  }, [settings.options, outline, customFont]);
   const excluded = useMemo(() => new Set(list.excluded), [list.excluded]);
   const selected = useMemo(() => list.addresses.filter((a) => !excluded.has(a.id)), [list.addresses, excluded]);
   const pages = useMemo(() => {
     try {
-      return planPages(selected, layout, options, measure());
+      return planPages(selected, layout, options, measure(options.fontFamily));
     } catch {
-      return planPages([], savedLayout, options, measure());
+      return planPages([], savedLayout, options, measure(options.fontFamily));
     }
-  }, [selected, layout, savedLayout, options]);
+    // customFont: re-plan with new metrics when the user's font changes.
+  }, [selected, layout, savedLayout, options, customFont]);
   const truncated = pages.flatMap((p) => p.labels).filter((l) => l.text?.truncated).length;
   const labelCount = selected.length * options.copies;
   const stampsNeeded = useMemo(
@@ -114,7 +137,8 @@ export function App() {
   );
 
   const updateSettings = (patch: Partial<Settings>) => setSettings((s) => ({ ...s, ...patch }));
-  const state: AppState = { settings, updateSettings, list, setList, custom, setCustom, layouts, notify };
+  const state: AppState = { settings, updateSettings, list, setList, custom, setCustom, layouts, customFont, setCustomFont, notify };
+  const labelFont = fontStack(options.fontFamily, !!customFont);
 
   // ---- actions ---------------------------------------------------------------
   function toggleUsed(index: number) {
@@ -211,7 +235,7 @@ export function App() {
   return (
     <I18nContext.Provider value={i18n}>
       <AppContext.Provider value={state}>
-        <div class="app">
+        <div class="app" style={{ "--label-font": labelFont }} data-font-version={fontVersion}>
           <header class="topbar">
             <div class="brand">
               <span class="logo" aria-hidden="true">

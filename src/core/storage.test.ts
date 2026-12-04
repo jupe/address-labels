@@ -19,7 +19,24 @@ describe("storage", () => {
   it("returns defaults when empty or corrupt", () => {
     expect(S.loadSettings().layoutId).toBe("x2125x-70x36");
     st.setItem("postaddrprinter:settings", "{not json");
+    expect(S.loadSettings().options.fontSize).toBe(12);
+  });
+
+  it("moves settings saved with the old 11 pt default to 12 pt, keeping deliberate choices", () => {
+    st.setItem("postaddrprinter:settings", JSON.stringify({ options: { fontSize: 11 } }));
+    expect(S.loadSettings().options.fontSize).toBe(12);
+    st.setItem("postaddrprinter:settings", JSON.stringify({ options: { fontSize: 10 } }));
+    expect(S.loadSettings().options.fontSize).toBe(10);
+    st.setItem("postaddrprinter:settings", JSON.stringify({ options: { fontSize: 11, fontFamily: "times" } }));
     expect(S.loadSettings().options.fontSize).toBe(11);
+  });
+
+  it("stores the user's font and deletes it with everything else", () => {
+    expect(S.loadCustomFont()).toBeNull();
+    expect(S.saveCustomFont({ name: "Oma", data: "AAEAAA==" })).toBe(true);
+    expect(S.loadCustomFont()).toEqual({ name: "Oma", data: "AAEAAA==" });
+    S.clearAll();
+    expect(S.loadCustomFont()).toBeNull();
   });
 
   it("round-trips settings and custom sheets", () => {

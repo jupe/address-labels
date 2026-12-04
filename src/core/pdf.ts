@@ -2,9 +2,72 @@
 import { jsPDF } from "jspdf";
 import type { Address } from "./address";
 import { labelRects, marginTop, pageSize, type LabelRect, type Layout } from "./layout";
-import { normalizeOptions, planPages, PT_TO_MM, type Measure, type RenderOptions } from "./plan";
+import { normalizeOptions, planPages, PT_TO_MM, type FontFamily, type Measure, type RenderOptions } from "./plan";
 
-const FONT = "helvetica";
+/** A TrueType font the user loaded, base64-encoded. */
+export interface CustomFont {
+  name: string;
+  data: string;
+}
+
+const CUSTOM_FAMILY = "userfont";
+let customFont: CustomFont | null = null;
+const measures = new Map<FontFamily, Measure>();
+
+/** Make the user's font available to the PDF and to measuring (null removes it). */
+export function setCustomFont(font: CustomFont | null) {
+  customFont = font;
+  measures.delete("custom");
+}
+
+/**
+ * Select the font on a document. Returns true when the font is Unicode
+ * (custom TrueType), false for the built-in WinAnsi fonts.
+ */
+function applyFont(doc: jsPDF, family: FontFamily): boolean {
+  if (family === "custom" && customFont) {
+    doc.addFileToVFS("userfont.ttf", customFont.data);
+    doc.addFont("userfont.ttf", CUSTOM_FAMILY, "normal");
+    doc.setFont(CUSTOM_FAMILY, "normal");
+    return true;
+  }
+  doc.setFont(family === "custom" ? "helvetica" : family, "normal");
+  return false;
+}
+
+export type FontCheck = "ok" | "notTrueType" | "unreadable";
+
+/** Check that bytes are a TrueType font jsPDF can embed. */
+export function checkFont(bytes: Uint8Array): FontCheck {
+  const tag = String.fromCharCode(...bytes.slice(0, 4));
+  const trueType = (bytes[0] === 0 && bytes[1] === 1 && bytes[2] === 0 && bytes[3] === 0) || tag === "true";
+  if (!trueType) return tag === "OTTO" || tag === "wOFF" || tag === "wOF2" ? "notTrueType" : "unreadable";
+  try {
+    const doc = new jsPDF({ unit: "mm", format: "a4" });
+    doc.addFileToVFS("check.ttf", bytesToBase64(bytes));
+    doc.addFont("check.ttf", "check", "normal");
+    doc.setFont("check", "normal");
+    const w = doc.getStringUnitWidth("Ag 0123");
+    doc.text("Ag", 10, 10);
+    doc.output("arraybuffer");
+    return Number.isFinite(w) && w > 0 ? "ok" : "unreadable";
+  } catch {
+    return "unreadable";
+  }
+}
+
+export function bytesToBase64(bytes: Uint8Array): string {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
+export function base64ToBytes(b64: string): Uint8Array {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
 
 /**
  * jsPDF's built-in fonts use WinAnsi encoding, which covers Finnish, Swedish
@@ -33,12 +96,12 @@ export function toPrintable(text: string): string {
 }
 
 /** Text width in mm with jsPDF's own metrics (shared with the preview). */
-export function createMeasure(): Measure {
+export function createMeasure(family: FontFamily = "helvetica"): Measure {
   const doc = new jsPDF({ unit: "mm", format: "a4" });
-  doc.setFont(FONT, "normal");
+  const unicode = applyFont(doc, family);
   const cache = new Map<string, number>();
   return (text, sizePt) => {
-    const t = toPrintable(text);
+    const t = unicode ? text : toPrintable(text);
     let unit = cache.get(t);
     if (unit === undefined) {
       unit = doc.getStringUnitWidth(t);
@@ -48,16 +111,17 @@ export function createMeasure(): Measure {
   };
 }
 
-let sharedMeasure: Measure | null = null;
-export function measure(): Measure {
-  return (sharedMeasure ??= createMeasure());
+export function measure(family: FontFamily = "helvetica"): Measure {
+  let m = measures.get(family);
+  if (!m) measures.set(family, (m = createMeasure(family)));
+  return m;
 }
 
 function newDoc(layout: Layout, title: string): jsPDF {
   const [w, h] = pageSize(layout);
   const doc = new jsPDF({ unit: "mm", format: [w, h], orientation: w > h ? "landscape" : "portrait", compress: true });
   doc.setProperties({ title, creator: "postaddrprinter" });
-  doc.setFont(FONT, "normal");
+  doc.setFont("helvetica", "normal");
   return doc;
 }
 
@@ -72,7 +136,9 @@ function drawOutline(doc: jsPDF, r: LabelRect, layout: Layout, ox: number, oy: n
 export function renderPdf(addresses: Address[], layout: Layout, options: Partial<RenderOptions> = {}, title = "Address labels"): jsPDF {
   const o = normalizeOptions(options);
   const doc = newDoc(layout, title);
-  const pages = planPages(addresses, layout, o, measure());
+  const unicode = applyFont(doc, o.fontFamily);
+  const prep = unicode ? (s: string) => s : toPrintable;
+  const pages = planPages(addresses, layout, o, measure(o.fontFamily));
   pages.forEach((page, p) => {
     if (p > 0) doc.addPage();
     doc.setTextColor(0);
@@ -81,7 +147,7 @@ export function renderPdf(addresses: Address[], layout: Layout, options: Partial
       const t = label.text;
       if (!t) continue;
       doc.setFontSize(t.fontSize);
-      t.lines.forEach((line, i) => doc.text(toPrintable(line), t.xs[i], t.baselines[i]));
+      t.lines.forEach((line, i) => doc.text(prep(line), t.xs[i], t.baselines[i]));
     }
   });
   return doc;

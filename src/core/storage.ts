@@ -1,6 +1,7 @@
 /** Persistence in the browser's localStorage (nothing leaves the browser). */
 import type { Address } from "./address";
 import { validateLayout, type Layout } from "./layout";
+import type { CustomFont } from "./pdf";
 import { DEFAULT_OPTIONS, type RenderOptions } from "./plan";
 import { DEFAULT_LAYOUT_ID, PRESETS } from "./presets";
 import { defaultStampSettings, type StampSettings } from "./stamps";
@@ -64,12 +65,18 @@ function write(key: string, value: unknown) {
   }
 }
 
+/** Settings saved before font choice existed still carry the old 11 pt default. */
+function migrateOptions(o: RenderOptions, saved: Partial<RenderOptions> | undefined): RenderOptions {
+  if (saved && saved.fontFamily === undefined && saved.fontSize === 11) return { ...o, fontSize: 12 };
+  return o;
+}
+
 export function loadSettings(defaults: Partial<SettingDefaults> = {}): Settings {
   const s = read<Partial<Settings>>("settings", {});
   const stampDefaults = defaultStampSettings(defaults.currency);
   return {
     layoutId: s.layoutId ?? defaults.layoutId ?? DEFAULT_LAYOUT_ID,
-    options: { ...DEFAULT_OPTIONS, homeCountry: defaults.homeCountry ?? DEFAULT_OPTIONS.homeCountry, ...(s.options ?? {}) },
+    options: migrateOptions({ ...DEFAULT_OPTIONS, homeCountry: defaults.homeCountry ?? DEFAULT_OPTIONS.homeCountry, ...(s.options ?? {}) }, s.options),
     labelIds: Array.isArray(s.labelIds) ? s.labelIds : [],
     clientId: s.clientId ?? "",
     lang: typeof s.lang === "string" ? s.lang : null,
@@ -114,7 +121,24 @@ export function clearList() {
 
 /** Removes everything this app has stored in the browser. */
 export function clearAll() {
-  for (const key of ["settings", "layouts", "list"]) store.removeItem(PREFIX + key);
+  for (const key of ["settings", "layouts", "list", "font"]) store.removeItem(PREFIX + key);
+}
+
+/** The user's own TrueType font (base64), kept only in this browser. */
+export function loadCustomFont(): CustomFont | null {
+  const f = read<CustomFont | null>("font", null);
+  return f && typeof f.name === "string" && typeof f.data === "string" && f.data ? f : null;
+}
+
+/** Returns false when the browser's storage is full. */
+export function saveCustomFont(f: CustomFont | null): boolean {
+  try {
+    if (f) store.setItem(PREFIX + "font", JSON.stringify(f));
+    else store.removeItem(PREFIX + "font");
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Export custom sheets as a JSON file body. */
