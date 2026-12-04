@@ -2,6 +2,7 @@
    Design tokens
    ========================================================================== */
 :root {
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%235d6577' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   color-scheme: light dark;
   --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
@@ -50,6 +51,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
+    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%23a0a6b3' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     --bg: #111318;
     --surface: #1a1d24;
     --surface-2: #20242c;
@@ -282,8 +284,17 @@ textarea {
 select {
   width: auto;
   max-width: 100%;
-  padding-right: 28px;
+  padding-right: 30px;
   cursor: pointer;
+  /* Drawn by us: Safari's native select ignores padding-left, so icons
+     placed inside the field would overlap the text. */
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: var(--chevron);
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  background-size: 12px 12px;
+  text-overflow: ellipsis;
 }
 input:hover,
 select:hover,
@@ -1203,6 +1214,7 @@ details.callout p {
 }
 .list-select select {
   padding-left: 32px;
+  color: var(--ink);
   font-weight: 650;
   max-width: 260px;
 }
