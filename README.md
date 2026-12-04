@@ -1,6 +1,6 @@
 # Address labels
 
-[![Deploy](https://github.com/jupe/address-labels/actions/workflows/pages.yml/badge.svg)](https://github.com/jupe/address-labels/actions/workflows/pages.yml)
+[![CI](https://github.com/jupe/address-labels/actions/workflows/ci.yml/badge.svg)](https://github.com/jupe/address-labels/actions/workflows/ci.yml) [![Deploy](https://github.com/jupe/address-labels/actions/workflows/pages.yml/badge.svg)](https://github.com/jupe/address-labels/actions/workflows/pages.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **Try it:** <https://jupe.github.io/address-labels/>
 
