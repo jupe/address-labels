@@ -5,7 +5,7 @@
 ## Screenshots
 
 <!-- Required when the change affects the UI: the changed views, before/after if existing UI changes.
-     Use demo data, never real addresses. See AGENTS.md for where to upload them. Delete this section otherwise. -->
+     Drag and drop or paste the images here. Use demo data, never real addresses. Delete this section otherwise. -->
 
 ## Checklist
 

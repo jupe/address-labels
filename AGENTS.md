@@ -37,27 +37,11 @@ npm run format:check && npm run typecheck && npm test && npm run build
 
 ### Screenshots in pull requests
 
-Screenshots are stored on the orphan branch `pr-assets`, never on `main` or feature branches, and embedded from there:
+Screenshots belong only in the pull request description. **Never commit them or push them to any branch.**
 
-```bash
-# once: a worktree of the assets branch next to the repository
-git fetch origin pr-assets && git worktree add ../address-labels-pr-assets pr-assets
-
-# per pull request
-mkdir -p ../address-labels-pr-assets/pr/<branch-name>
-cp <screenshots>.png ../address-labels-pr-assets/pr/<branch-name>/
-git -C ../address-labels-pr-assets add -A
-git -C ../address-labels-pr-assets commit -m "assets: <branch-name>"
-git -C ../address-labels-pr-assets push origin pr-assets
-```
-
-Then embed each image in the description:
-
-```markdown
-![Short description](https://raw.githubusercontent.com/jupe/address-labels/pr-assets/pr/<branch-name>/<file>.png)
-```
-
-Use demo data (the app's sample addresses) or invented names in screenshots, never real people's addresses.
+- Upload them in GitHub's web editor: drag and drop or paste the images into the description. GitHub stores them as attachments of the pull request.
+- An agent without browser access gives the screenshots to the user and asks them to add them to the description.
+- Use demo data (the app's sample addresses) or invented names, never real people's addresses.
 
 To change the description of an existing pull request, `gh pr edit --body-file` may fail with a "Projects (classic)" error. Use the REST API instead:
 
