@@ -20,6 +20,8 @@ export function SheetPicker({ onEdit }: { onEdit: (draft: Layout, isNew: boolean
   const makers = useMemo(() => [...new Set(layouts.map(makerOf))].filter(Boolean), [layouts, t]);
   const counts = useMemo(() => [...new Set(layouts.map(perPage))].sort((a, b) => a - b), [layouts]);
   const filtered = layouts.filter((l) => matchesQuery(l, query) && (!maker || makerOf(l) === maker) && (!perSheet || perPage(l) === Number(perSheet)));
+  // Built-in names carry Finnish-style decimals ("63,5"); show them in the UI language.
+  const title = (l: Layout) => (l.builtin ? l.name.replace(/(\d+),(\d+)/g, (_, a, b) => num(Number(`${a}.${b}`))) : l.name);
   const size = (l: Layout) => `${num(l.labelWidth)} × ${num(l.labelHeight)} mm`;
 
   function select(id: string) {
@@ -52,7 +54,7 @@ export function SheetPicker({ onEdit }: { onEdit: (draft: Layout, isNew: boolean
       <button type="button" class="sheet-current" onClick={() => setOpen(!open)} aria-expanded={open}>
         <SheetIcon layout={selected} />
         <span class="grow">
-          <strong>{selected.name}</strong>
+          <strong>{title(selected)}</strong>
           <span class="muted">
             {t("sheet.labels", { n: perPage(selected) })} · {selected.cols}×{selected.rows} · {size(selected)} · {selected.page}
           </span>
@@ -88,7 +90,7 @@ export function SheetPicker({ onEdit }: { onEdit: (draft: Layout, isNew: boolean
                 <button type="button" class={`sheet-item ${l.id === selected.id ? "active" : ""}`} onClick={() => select(l.id)}>
                   <SheetIcon layout={l} />
                   <span class="grow">
-                    <strong>{l.name}</strong>
+                    <strong>{title(l)}</strong>
                     <span class="muted">
                       {t("sheet.labels", { n: perPage(l) })} · {l.cols}×{l.rows} · {size(l)} · {l.page}
                       {l.codes && l.codes.length > 1 && <> · {t("sheet.also", { codes: l.codes.slice(1).join(", ") })}</>}

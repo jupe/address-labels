@@ -1,4 +1,4 @@
-import { useMemo, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { addressIssues, destinationOf, emptyAddress, formatAddress, newId, type Address } from "../../core/address";
 import { flagEmoji } from "../../core/countries";
 import { exportCsv } from "../../core/csv";
@@ -21,6 +21,19 @@ export function RecipientList({ withoutAddress }: { withoutAddress: string[] }) 
   const [onlyIssues, setOnlyIssues] = useState(false);
   const [editing, setEditing] = useState<{ address: Address; isNew: boolean } | null>(null);
   const [menu, setMenu] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!menu) return;
+    const close = (e: Event) => {
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !menuRef.current?.contains(e.target as Node)) setMenu(false);
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [menu]);
   const excluded = useMemo(() => new Set(list.excluded), [list.excluded]);
 
   const rows = useMemo(
@@ -76,8 +89,8 @@ export function RecipientList({ withoutAddress }: { withoutAddress: string[] }) 
         <Button icon="plus" onClick={() => setEditing({ address: emptyAddress({ id: newId("manual"), source: "manual" }), isNew: true })}>
           {t("list.add")}
         </Button>
-        <div class="menu-wrap">
-          <Button variant="ghost" icon="more" aria-label={t("list.more")} title={t("list.more")} aria-expanded={menu} onClick={() => setMenu(!menu)} />
+        <div class="menu-wrap" ref={menuRef}>
+          <Button icon="more" aria-label={t("list.more")} title={t("list.more")} aria-expanded={menu} onClick={() => setMenu(!menu)} />
           {menu && (
             <div class="menu" role="menu" onClick={() => setMenu(false)}>
               <button

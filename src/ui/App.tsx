@@ -284,7 +284,7 @@ export function App() {
               <Toggle checked={outline} onChange={setOutline} title={t("actions.outlineHint")}>
                 {t("actions.outline")}
               </Toggle>
-              <div class="calib">
+              <div class="calib" title={t("actions.calibration")}>
                 <Icon name="target" size={16} />
                 <span class="muted small">{t("actions.calibration")}</span>
                 <Button variant="ghost" size="sm" disabled={printing || busyEditing} onClick={() => doPrint("calibration")}>

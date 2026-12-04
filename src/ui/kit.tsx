@@ -71,7 +71,15 @@ export function Dialog({
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (open && !d.open) d.showModal();
+    if (open && !d.open) {
+      d.showModal();
+      // Focus the first text field, else the primary action – never the close button.
+      const target =
+        d.querySelector<HTMLElement>("[autofocus]") ??
+        d.querySelector<HTMLElement>(".dialog-body input:not([type=checkbox]):not([type=radio]), .dialog-body textarea") ??
+        d.querySelector<HTMLElement>(".dialog-foot .btn.primary");
+      target?.focus();
+    }
     if (!open && d.open) d.close();
   }, [open]);
   return (
