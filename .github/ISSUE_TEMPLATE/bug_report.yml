@@ -1,0 +1,45 @@
+name: Bug report
+description: Something doesn't work or prints wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! **Please don't paste real addresses**: replace them with made-up ones.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Import …
+        2. Choose sheet …
+        3. Print …
+  - type: input
+    id: sheet
+    attributes:
+      label: Label sheet
+      placeholder: e.g. Avery L7160, or "custom 70 × 36 mm"
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and operating system
+      placeholder: e.g. Chrome 140 on Windows 11
+    validations:
+      required: true
+  - type: input
+    id: printer
+    attributes:
+      label: Printer (for printing problems)
+      placeholder: e.g. Brother HL-L2350DW
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or anything else
+      description: A photo of a misaligned print held against the sheet helps a lot.

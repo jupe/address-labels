@@ -119,6 +119,10 @@ The repository includes `.github/workflows/pages.yml`:
 - Old binary Excel `.xls` files are not supported; save them as `.xlsx` or CSV.
 - The standard fonts (Helvetica, Times, Courier) print Finnish, Swedish and other Western European letters correctly; rarer characters are converted to their nearest equivalent (ł → l, ő → o). Load your own TrueType font if you need other scripts. OpenType/CFF (`.otf`) and web fonts (`.woff`) cannot be embedded.
 
+## Contributing
+
+New label sheets, translations, bug reports and code are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Please report security or privacy problems privately, as described in [SECURITY.md](SECURITY.md).
+
 ## License
 
 [MIT](LICENSE) © 2026 Jussi Vatjus-Anttila

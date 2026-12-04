@@ -1,0 +1,19 @@
+name: Feature request
+description: Suggest an idea
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: Describe the situation and what is missing or awkward today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Idea for a solution
+  - type: markdown
+    attributes:
+      value: |
+        Note: the app deliberately has no server and collects nothing, so ideas that need a backend or tracking are out of scope.

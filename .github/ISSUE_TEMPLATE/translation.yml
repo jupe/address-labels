@@ -1,0 +1,24 @@
+name: Translation
+description: Add a language or improve an existing translation
+labels: [translation]
+body:
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      placeholder: e.g. Swedish (sv-SE), or "German – wording fixes"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: For fixes, list the text you saw and what it should say. For a new language, see "A new language" in CONTRIBUTING.md – a pull request is the fastest way.
+    validations:
+      required: true
+  - type: checkboxes
+    id: native
+    attributes:
+      label: About you
+      options:
+        - label: I'm a native or fluent speaker of this language.
