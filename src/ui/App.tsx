@@ -27,7 +27,7 @@ import { SheetPicker } from "./sheet/SheetPicker";
 import { AppContext, errorText, type AppState, type Notice, type NoticeKind } from "./state";
 import { StampsCard } from "./Stamps";
 
-const browserLangs = typeof navigator !== "undefined" ? navigator.languages ?? [navigator.language] : ["en"];
+const browserLangs = typeof navigator !== "undefined" ? (navigator.languages ?? [navigator.language]) : ["en"];
 
 store.migrateLegacyKeys();
 
@@ -114,7 +114,8 @@ export function App() {
   const layouts = useMemo(() => store.allLayouts(custom), [custom]);
   const savedLayout = layouts.find((l) => l.id === settings.layoutId) ?? layouts[0];
   const draft = editor?.draft;
-  const draftUsable = !!draft && draft.cols > 0 && draft.rows > 0 && draft.labelWidth > 0 && draft.labelHeight > 0 && draft.cols <= 20 && draft.rows <= 40;
+  const draftUsable =
+    !!draft && draft.cols > 0 && draft.rows > 0 && draft.labelWidth > 0 && draft.labelHeight > 0 && draft.cols <= 20 && draft.rows <= 40;
   const layout = draftUsable ? draft! : savedLayout;
   const options = useMemo(() => {
     const o = normalizeOptions({ ...settings.options, outline });
@@ -186,7 +187,9 @@ export function App() {
       y: `${options.offsetY >= 0 ? "+" : ""}${i18n.num(options.offsetY, 1)}`,
     });
   const makeDoc = (kind: "labels" | "calibration") =>
-    kind === "labels" ? renderPdf(selected, savedLayout, options, `${t("app.title")} ${timestamp()}`) : renderCalibrationPdf(savedLayout, options, calibrationCaption());
+    kind === "labels"
+      ? renderPdf(selected, savedLayout, options, `${t("app.title")} ${timestamp()}`)
+      : renderCalibrationPdf(savedLayout, options, calibrationCaption());
 
   async function doPrint(kind: "labels" | "calibration") {
     setPrinting(true);
@@ -202,14 +205,18 @@ export function App() {
 
   function download(kind: "labels" | "calibration") {
     const base = kind === "labels" ? t("app.title") : t("actions.calibration");
-    downloadBlob(pdfBlob(makeDoc(kind)), `${base.toLowerCase().replace(/\s+/g, "-")}-${kind === "labels" ? timestamp() : savedLayout.id}.pdf`);
+    downloadBlob(
+      pdfBlob(makeDoc(kind)),
+      `${base.toLowerCase().replace(/\s+/g, "-")}-${kind === "labels" ? timestamp() : savedLayout.id}.pdf`,
+    );
   }
 
   const busyEditing = !!editor;
 
   // ---- steps ----------------------------------------------------------------
   const stepIndex = STEPS.indexOf(step);
-  const stepTitle = (k: Step) => t(k === "recipients" ? "recipients.title" : k === "sheet" ? "sheet.title" : k === "preview" ? "preview.title" : "stamps.title");
+  const stepTitle = (k: Step) =>
+    t(k === "recipients" ? "recipients.title" : k === "sheet" ? "sheet.title" : k === "preview" ? "preview.title" : "stamps.title");
   const stepSub: Record<Step, string> = {
     recipients: list.addresses.length ? t("list.selected", { selected: selected.length, total: list.addresses.length }) : t("nav.empty"),
     sheet: `${i18n.num(layout.labelWidth)} × ${i18n.num(layout.labelHeight)} mm · ${t("preview.labels", { n: perPage(layout) })}`,
@@ -219,11 +226,7 @@ export function App() {
   const stepDone: Record<Step, boolean> = { recipients: selected.length > 0, sheet: selected.length > 0, preview: false, stamps: false };
 
   const previewCard = (
-    <Card
-      icon="eye"
-      title={t("preview.title")}
-      actions={<span class="muted small">{stepSub.preview}</span>}
-    >
+    <Card icon="eye" title={t("preview.title")} actions={<span class="muted small">{stepSub.preview}</span>}>
       <Preview layout={layout} pages={pages} options={options} onToggleUsed={toggleUsed} />
       <p class="hint center">{t("preview.clickHint")}</p>
       {truncated > 0 && (
@@ -252,10 +255,12 @@ export function App() {
               <PrivacyPill />
               <label class="lang-select" title={t("lang.label")}>
                 <Icon name="globe" size={16} />
-                <select value={settings.lang ?? ""} onChange={(e) => i18n.setLang(((e.target as HTMLSelectElement).value || null) as Lang | null)} aria-label={t("lang.label")}>
-                  <option value="">
-                    {LANGUAGES.find((l) => l.code === detectLang(browserLangs))!.name} · auto
-                  </option>
+                <select
+                  value={settings.lang ?? ""}
+                  onChange={(e) => i18n.setLang(((e.target as HTMLSelectElement).value || null) as Lang | null)}
+                  aria-label={t("lang.label")}
+                >
+                  <option value="">{LANGUAGES.find((l) => l.code === detectLang(browserLangs))!.name} · auto</option>
                   {LANGUAGES.map((l) => (
                     <option key={l.code} value={l.code}>
                       {l.name}
@@ -406,7 +411,13 @@ export function App() {
               <Button icon="download" disabled={!selected.length || busyEditing} onClick={() => download("labels")}>
                 {t("actions.download")}
               </Button>
-              <Button variant="primary" size="lg" icon="printer" disabled={!selected.length || printing || busyEditing} onClick={() => doPrint("labels")}>
+              <Button
+                variant="primary"
+                size="lg"
+                icon="printer"
+                disabled={!selected.length || printing || busyEditing}
+                onClick={() => doPrint("labels")}
+              >
                 {labelCount ? t("actions.printN", { n: labelCount }) : t("actions.print")}
               </Button>
             </div>

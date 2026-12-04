@@ -173,5 +173,9 @@ export function planPages(addresses: Address[], layout: Layout, options: Partial
 /** Number of labels that will be used, incl. skipped ones. */
 export function slotCount(addresses: number, layout: Layout, options: Partial<RenderOptions>): number {
   const o = normalizeOptions(options);
-  return assignSlots(Array.from({ length: addresses }, (_, i) => ({ id: String(i) }) as Address), layout, o).length;
+  return assignSlots(
+    Array.from({ length: addresses }, (_, i) => ({ id: String(i) }) as Address),
+    layout,
+    o,
+  ).length;
 }

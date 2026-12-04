@@ -58,7 +58,10 @@ export function GoogleSource({ onFetched }: { onFetched: (r: FetchResult, labelN
     setBusy(t("google.fetching"));
     try {
       const r = await withAuth((at) => fetchAddresses(at, labelIds));
-      onFetched(r, labelIds.map((id) => labels?.find((l) => l.id === id)?.name ?? id));
+      onFetched(
+        r,
+        labelIds.map((id) => labels?.find((l) => l.id === id)?.name ?? id),
+      );
     } catch (e) {
       notify("error", errorText(e, t));
     } finally {
@@ -90,7 +93,10 @@ export function GoogleSource({ onFetched }: { onFetched: (r: FetchResult, labelN
             {t("google.setupLink")} ↗
           </a>
         </p>
-        <Field label={t("google.clientIdLabel")} hint={!valid ? <span class="error">{t("google.clientIdInvalid")}</span> : BUILD_CLIENT_ID ? t("google.useBuiltin") : undefined}>
+        <Field
+          label={t("google.clientIdLabel")}
+          hint={!valid ? <span class="error">{t("google.clientIdInvalid")}</span> : BUILD_CLIENT_ID ? t("google.useBuiltin") : undefined}
+        >
           <input
             type="text"
             spellcheck={false}
@@ -157,7 +163,12 @@ export function GoogleSource({ onFetched }: { onFetched: (r: FetchResult, labelN
           {labels.length > 8 && (
             <div class="search-box">
               <Icon name="search" size={16} />
-              <input type="search" placeholder={t("google.searchLabels")} value={query} onInput={(e) => setQuery((e.target as HTMLInputElement).value)} />
+              <input
+                type="search"
+                placeholder={t("google.searchLabels")}
+                value={query}
+                onInput={(e) => setQuery((e.target as HTMLInputElement).value)}
+              />
             </div>
           )}
           <ul class="chip-list" aria-label={t("google.chooseLabel")}>
@@ -176,7 +187,14 @@ export function GoogleSource({ onFetched }: { onFetched: (r: FetchResult, labelN
             <Button variant="primary" icon="download" class="grow" disabled={!labelIds.length || !!busy} onClick={fetchSelected}>
               {busy ?? (labelIds.length ? t("google.fetch", { n: people }) : t("google.chooseLabel"))}
             </Button>
-            <Button variant="ghost" icon="refresh" disabled={!!busy} onClick={connect} title={t("google.refresh")} aria-label={t("google.refresh")} />
+            <Button
+              variant="ghost"
+              icon="refresh"
+              disabled={!!busy}
+              onClick={connect}
+              title={t("google.refresh")}
+              aria-label={t("google.refresh")}
+            />
           </div>
         </>
       )}

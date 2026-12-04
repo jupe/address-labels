@@ -29,7 +29,15 @@ export function AddressDialog({
   const countries = useMemo(() => countryOptions(lang), [lang]);
 
   const set = (patch: Partial<Address>) => setA({ ...a, ...patch });
-  const draft: Address = free ? { ...a, lines: freeText.split("\n").map((l) => l.trim()).filter(Boolean) } : { ...a, lines: undefined };
+  const draft: Address = free
+    ? {
+        ...a,
+        lines: freeText
+          .split("\n")
+          .map((l) => l.trim())
+          .filter(Boolean),
+      }
+    : { ...a, lines: undefined };
   const preview = formatAddress(draft, homeCountry);
   const issues = addressIssues(draft, homeCountry);
   const code = countryCodeOf(a);
@@ -104,21 +112,45 @@ export function AddressDialog({
           ) : (
             <div class="form-grid">
               <Field label={t("field.name")} class="span-2">
-                <input type="text" value={a.name} ref={focusOnce} autoComplete="off" onInput={(e) => set({ name: (e.target as HTMLInputElement).value })} />
+                <input
+                  type="text"
+                  value={a.name}
+                  ref={focusOnce}
+                  autoComplete="off"
+                  onInput={(e) => set({ name: (e.target as HTMLInputElement).value })}
+                />
               </Field>
               <Field label={t("field.street")} class="span-2">
                 <textarea rows={2} value={a.street} onInput={(e) => set({ street: (e.target as HTMLTextAreaElement).value })} />
               </Field>
-              <Field label={<>{t("field.street2")} <span class="muted">({t("common.optional")})</span></>} class="span-2">
+              <Field
+                label={
+                  <>
+                    {t("field.street2")} <span class="muted">({t("common.optional")})</span>
+                  </>
+                }
+                class="span-2"
+              >
                 <input type="text" value={a.extended} onInput={(e) => set({ extended: (e.target as HTMLInputElement).value })} />
               </Field>
               <Field label={t("field.postalCode")}>
-                <input type="text" value={a.postalCode} autoComplete="off" onInput={(e) => set({ postalCode: (e.target as HTMLInputElement).value })} />
+                <input
+                  type="text"
+                  value={a.postalCode}
+                  autoComplete="off"
+                  onInput={(e) => set({ postalCode: (e.target as HTMLInputElement).value })}
+                />
               </Field>
               <Field label={t("field.city")}>
                 <input type="text" value={a.city} onInput={(e) => set({ city: (e.target as HTMLInputElement).value })} />
               </Field>
-              <Field label={<>{t("field.region")} <span class="muted">({t("common.optional")})</span></>}>
+              <Field
+                label={
+                  <>
+                    {t("field.region")} <span class="muted">({t("common.optional")})</span>
+                  </>
+                }
+              >
                 <input type="text" value={a.region} onInput={(e) => set({ region: (e.target as HTMLInputElement).value })} />
               </Field>
               <Field
@@ -155,9 +187,7 @@ export function AddressDialog({
 
         <aside class="form-side">
           <span class="field-label">{t("edit.onLabel")}</span>
-          <div class="mini-label">
-            {preview.length ? preview.map((l, i) => <div key={i}>{l}</div>) : <span class="muted">—</span>}
-          </div>
+          <div class="mini-label">{preview.length ? preview.map((l, i) => <div key={i}>{l}</div>) : <span class="muted">—</span>}</div>
           {issues.length > 0 && (
             <ul class="issues">
               {issues.map((i) => (

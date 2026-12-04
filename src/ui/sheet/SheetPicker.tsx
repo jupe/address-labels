@@ -19,7 +19,9 @@ export function SheetPicker({ onEdit }: { onEdit: (draft: Layout, isNew: boolean
   const makerOf = (l: Layout) => (l.builtin ? (l.manufacturer ?? "") : t("sheet.makerCustom"));
   const makers = useMemo(() => [...new Set(layouts.map(makerOf))].filter(Boolean), [layouts, t]);
   const counts = useMemo(() => [...new Set(layouts.map(perPage))].sort((a, b) => a - b), [layouts]);
-  const filtered = layouts.filter((l) => matchesQuery(l, query) && (!maker || makerOf(l) === maker) && (!perSheet || perPage(l) === Number(perSheet)));
+  const filtered = layouts.filter(
+    (l) => matchesQuery(l, query) && (!maker || makerOf(l) === maker) && (!perSheet || perPage(l) === Number(perSheet)),
+  );
   // Built-in names carry Finnish-style decimals ("63,5"); show them in the UI language.
   const title = (l: Layout) => (l.builtin ? l.name.replace(/(\d+),(\d+)/g, (_, a, b) => num(Number(`${a}.${b}`))) : l.name);
   const size = (l: Layout) => `${num(l.labelWidth)} × ${num(l.labelHeight)} mm`;
@@ -31,8 +33,29 @@ export function SheetPicker({ onEdit }: { onEdit: (draft: Layout, isNew: boolean
 
   function newSheet(base?: Layout) {
     const draft: Layout = base
-      ? { ...base, id: "", name: `${base.name} ${t("sheet.customSuffix")}`, builtin: false, codes: [], manufacturer: "", marginLeft: base.marginLeft ?? null, marginTop: base.marginTop ?? null }
-      : { id: "", name: t("sheet.newName"), page: "A4", cols: 3, rows: 8, labelWidth: 70, labelHeight: 36, hGap: 0, vGap: 0, padding: DEFAULT_PADDING, builtin: false };
+      ? {
+          ...base,
+          id: "",
+          name: `${base.name} ${t("sheet.customSuffix")}`,
+          builtin: false,
+          codes: [],
+          manufacturer: "",
+          marginLeft: base.marginLeft ?? null,
+          marginTop: base.marginTop ?? null,
+        }
+      : {
+          id: "",
+          name: t("sheet.newName"),
+          page: "A4",
+          cols: 3,
+          rows: 8,
+          labelWidth: 70,
+          labelHeight: 36,
+          hGap: 0,
+          vGap: 0,
+          padding: DEFAULT_PADDING,
+          builtin: false,
+        };
     onEdit(draft, true);
     setOpen(false);
   }
@@ -43,7 +66,10 @@ export function SheetPicker({ onEdit }: { onEdit: (draft: Layout, isNew: boolean
     try {
       const r = importLayouts(await f.text());
       setCustom([...custom.filter((c) => !r.layouts.some((l) => l.id === c.id)), ...r.layouts]);
-      notify(r.layouts.length ? "ok" : "error", [t("sheet.imported", { n: r.layouts.length }), r.rejected ? t("sheet.importRejected", { n: r.rejected }) : ""].join(" "));
+      notify(
+        r.layouts.length ? "ok" : "error",
+        [t("sheet.imported", { n: r.layouts.length }), r.rejected ? t("sheet.importRejected", { n: r.rejected }) : ""].join(" "),
+      );
     } catch {
       notify("error", t("sheet.importInvalid"));
     }
@@ -67,7 +93,13 @@ export function SheetPicker({ onEdit }: { onEdit: (draft: Layout, isNew: boolean
           <div class="row filters">
             <div class="search-box grow">
               <Icon name="search" size={16} />
-              <input type="search" placeholder={t("sheet.search")} value={query} ref={focusOnce} onInput={(e) => setQuery((e.target as HTMLInputElement).value)} />
+              <input
+                type="search"
+                placeholder={t("sheet.search")}
+                value={query}
+                ref={focusOnce}
+                onInput={(e) => setQuery((e.target as HTMLInputElement).value)}
+              />
             </div>
             <select value={maker} onChange={(e) => setMaker((e.target as HTMLSelectElement).value)} aria-label={t("sheet.allMakers")}>
               <option value="">{t("sheet.allMakers")}</option>
@@ -114,7 +146,13 @@ export function SheetPicker({ onEdit }: { onEdit: (draft: Layout, isNew: boolean
             <Button variant="ghost" size="sm" icon="upload" onClick={importFile}>
               {t("sheet.import")}
             </Button>
-            <Button variant="ghost" size="sm" icon="download" disabled={!custom.length} onClick={() => downloadText(exportLayouts(custom), "label-sheets.json", "application/json")}>
+            <Button
+              variant="ghost"
+              size="sm"
+              icon="download"
+              disabled={!custom.length}
+              onClick={() => downloadText(exportLayouts(custom), "label-sheets.json", "application/json")}
+            >
               {t("sheet.export")}
             </Button>
           </div>
@@ -153,7 +191,14 @@ export function SheetIcon({ layout: l }: { layout: Layout }) {
   for (let r = 0; r < Math.min(l.rows, 40); r++)
     for (let c = 0; c < Math.min(l.cols, 20); c++)
       cells.push(
-        <rect key={`${r}-${c}`} x={left + c * (l.labelWidth + (l.hGap ?? 0))} y={top + r * (l.labelHeight + (l.vGap ?? 0))} width={l.labelWidth} height={l.labelHeight} rx={l.cornerRadius ?? 0} />,
+        <rect
+          key={`${r}-${c}`}
+          x={left + c * (l.labelWidth + (l.hGap ?? 0))}
+          y={top + r * (l.labelHeight + (l.vGap ?? 0))}
+          width={l.labelWidth}
+          height={l.labelHeight}
+          rx={l.cornerRadius ?? 0}
+        />,
       );
   return (
     <svg class="sheet-icon" viewBox={`0 0 ${pw} ${ph}`} aria-hidden="true">

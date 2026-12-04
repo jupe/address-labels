@@ -79,7 +79,10 @@ export function loadSettings(defaults: Partial<SettingDefaults> = {}): Settings 
   const stampDefaults = defaultStampSettings(defaults.currency);
   return {
     layoutId: s.layoutId ?? defaults.layoutId ?? DEFAULT_LAYOUT_ID,
-    options: migrateOptions({ ...DEFAULT_OPTIONS, homeCountry: defaults.homeCountry ?? DEFAULT_OPTIONS.homeCountry, ...(s.options ?? {}) }, s.options),
+    options: migrateOptions(
+      { ...DEFAULT_OPTIONS, homeCountry: defaults.homeCountry ?? DEFAULT_OPTIONS.homeCountry, ...(s.options ?? {}) },
+      s.options,
+    ),
     labelIds: Array.isArray(s.labelIds) ? s.labelIds : [],
     clientId: s.clientId ?? "",
     lang: typeof s.lang === "string" ? s.lang : null,
@@ -102,7 +105,10 @@ export function loadCustomLayouts(): Layout[] {
 }
 
 export function saveCustomLayouts(layouts: Layout[]) {
-  write("layouts", layouts.map(({ builtin: _b, ...rest }) => rest));
+  write(
+    "layouts",
+    layouts.map(({ builtin: _b, ...rest }) => rest),
+  );
 }
 
 export function allLayouts(custom: Layout[] = loadCustomLayouts()): Layout[] {

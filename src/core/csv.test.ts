@@ -5,11 +5,17 @@ import { guessMapping, rowsToAddresses } from "./importer";
 
 describe("parseCsv", () => {
   it("handles quotes, embedded delimiters and newlines", () => {
-    expect(parseCsv('a,b\n"x, y","multi\nline"\n')).toEqual([["a", "b"], ["x, y", "multi\nline"]]);
+    expect(parseCsv('a,b\n"x, y","multi\nline"\n')).toEqual([
+      ["a", "b"],
+      ["x, y", "multi\nline"],
+    ]);
   });
 
   it("detects semicolons and strips BOM", () => {
-    expect(parseCsv("﻿nimi;maa\r\nMatti;Suomi\r\n")).toEqual([["nimi", "maa"], ["Matti", "Suomi"]]);
+    expect(parseCsv("﻿nimi;maa\r\nMatti;Suomi\r\n")).toEqual([
+      ["nimi", "maa"],
+      ["Matti", "Suomi"],
+    ]);
   });
 });
 

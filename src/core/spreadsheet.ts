@@ -120,10 +120,14 @@ export function readOds(bytes: Uint8Array): Rows {
   const rows: Rows = [];
   for (const rm of table.matchAll(/<table:table-row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/table:table-row>)/g)) {
     const row: string[] = [];
-    for (const cm of (rm[2] ?? "").matchAll(/<table:(?:covered-)?table-cell\b([^>]*?)(?:\/>|>([\s\S]*?)<\/table:(?:covered-)?table-cell>)/g)) {
+    for (const cm of (rm[2] ?? "").matchAll(
+      /<table:(?:covered-)?table-cell\b([^>]*?)(?:\/>|>([\s\S]*?)<\/table:(?:covered-)?table-cell>)/g,
+    )) {
       const value = cm[2] ? odsCellText(cm[2]) : "";
       // Trailing empty cells are often "repeated" 1000+ times; only expand real values.
-      const repeat = value ? Math.min(Number(attr(cm[1], "table:number-columns-repeated") ?? 1), MAX_COLS) : Number(attr(cm[1], "table:number-columns-repeated") ?? 1);
+      const repeat = value
+        ? Math.min(Number(attr(cm[1], "table:number-columns-repeated") ?? 1), MAX_COLS)
+        : Number(attr(cm[1], "table:number-columns-repeated") ?? 1);
       for (let i = 0; i < repeat && row.length < MAX_COLS; i++) row.push(value);
     }
     const repeatRows = row.some((c) => c.trim()) ? Math.min(Number(attr(rm[1], "table:number-rows-repeated") ?? 1), 1000) : 1;

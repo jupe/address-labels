@@ -14,11 +14,14 @@ export const pt: Messages = {
 
   "privacy.pill": "Os seus dados ficam neste computador",
   "privacy.title": "Os seus endereços nunca saem do seu computador",
-  "privacy.lead": "Esta aplicação funciona inteiramente no seu navegador. Não há servidor e nada é recolhido – sem análises, sem cookies, sem rastreamento.",
+  "privacy.lead":
+    "Esta aplicação funciona inteiramente no seu navegador. Não há servidor e nada é recolhido – sem análises, sem cookies, sem rastreamento.",
   "privacy.localTitle": "Guardado apenas neste navegador",
-  "privacy.localText": "A lista de endereços, as folhas de etiquetas e as definições ficam no armazenamento local deste navegador, no seu próprio computador.",
+  "privacy.localText":
+    "A lista de endereços, as folhas de etiquetas e as definições ficam no armazenamento local deste navegador, no seu próprio computador.",
   "privacy.googleTitle": "Acesso ao Google só de leitura",
-  "privacy.googleText": "Os contactos vão diretamente do Google para o seu navegador. A aplicação não os pode alterar e a sessão expira ao fim de cerca de uma hora.",
+  "privacy.googleText":
+    "Os contactos vão diretamente do Google para o seu navegador. A aplicação não os pode alterar e a sessão expira ao fim de cerca de uma hora.",
   "privacy.deleteTitle": "Apague quando quiser",
   "privacy.deleteText": "Um clique remove tudo o que a aplicação guardou neste navegador.",
   "privacy.ok": "Entendido",
@@ -46,7 +49,8 @@ export const pt: Messages = {
   "source.file": "Ficheiro",
   "source.paste": "Colar",
 
-  "google.setupIntro": "Para ler os seus contactos Google precisa de um ID de cliente OAuth próprio (tipo “Aplicação Web”). É gratuito e demora poucos minutos.",
+  "google.setupIntro":
+    "Para ler os seus contactos Google precisa de um ID de cliente OAuth próprio (tipo “Aplicação Web”). É gratuito e demora poucos minutos.",
   "google.setupLink": "Instruções",
   "google.clientIdLabel": "ID de cliente OAuth",
   "google.clientIdInvalid": "Um ID de cliente tem o formato 123…-abc.apps.googleusercontent.com",
@@ -65,9 +69,13 @@ export const pt: Messages = {
   "google.refresh": "Atualizar etiquetas",
   "google.disconnected": "Desligado do Google.",
   "google.fetched": { one: "Obtido 1 endereço de {labels}.", other: "Obtidos {n} endereços de {labels}." },
-  "google.replaceConfirm": "Substituir a lista atual pelos endereços obtidos?\n\nOK = substituir (os endereços que adicionou ou editou são mantidos)\nCancelar = acrescentar os novos à lista",
+  "google.replaceConfirm":
+    "Substituir a lista atual pelos endereços obtidos?\n\nOK = substituir (os endereços que adicionou ou editou são mantidos)\nCancelar = acrescentar os novos à lista",
   "google.added": { one: "Adicionado 1 novo endereço.", other: "Adicionados {n} novos endereços." },
-  "google.missing": { one: "1 contacto não tem morada postal e foi ignorado", other: "{n} contactos não têm morada postal e foram ignorados" },
+  "google.missing": {
+    one: "1 contacto não tem morada postal e foi ignorado",
+    other: "{n} contactos não têm morada postal e foram ignorados",
+  },
   "google.readonly": "Só leitura – os seus contactos nunca são alterados.",
 
   "file.drop": "Largue um ficheiro aqui",
@@ -77,14 +85,18 @@ export const pt: Messages = {
   "file.template": "Descarregar um modelo",
   "file.reading": "A ler…",
 
-  "paste.placeholder": "Cole células do Excel ou do Google Sheets – ou escreva os endereços separados por uma linha em branco:\n\nMaria Silva\nRua Augusta 100\n1100-053 Lisboa\n\nAnna Svensson\nStorgatan 5\n111 22 Stockholm\nSuécia",
+  "paste.placeholder":
+    "Cole células do Excel ou do Google Sheets – ou escreva os endereços separados por uma linha em branco:\n\nMaria Silva\nRua Augusta 100\n1100-053 Lisboa\n\nAnna Svensson\nStorgatan 5\n111 22 Stockholm\nSuécia",
   "paste.read": "Ler endereços",
   "paste.added": { one: "Adicionado 1 endereço – verifique-o na lista.", other: "Adicionados {n} endereços – verifique-os na lista." },
   "paste.empty": "Nada para ler – cole ou escreva primeiro alguns endereços.",
   "paste.hint": "Dica: também funciona com texto livre. Cada endereço é um bloco de linhas; deixe uma linha em branco entre endereços.",
 
   "import.title": "Associar colunas",
-  "import.intro": { one: "Encontrada 1 linha. Verifique que coluna é qual – a sugestão costuma estar certa.", other: "Encontradas {n} linhas. Verifique que coluna é qual – a sugestão costuma estar certa." },
+  "import.intro": {
+    one: "Encontrada 1 linha. Verifique que coluna é qual – a sugestão costuma estar certa.",
+    other: "Encontradas {n} linhas. Verifique que coluna é qual – a sugestão costuma estar certa.",
+  },
   "import.hasHeader": "A primeira linha contém os cabeçalhos",
   "import.willImport": { one: "Será importado 1 endereço", other: "Serão importados {n} endereços" },
   "import.skipped": { one: "1 linha vazia ignorada", other: "{n} linhas vazias ignoradas" },
@@ -162,7 +174,10 @@ export const pt: Messages = {
   "sheet.deleteConfirm": "Eliminar a folha de etiquetas “{name}”?",
   "sheet.saved": "Folha de etiquetas “{name}” guardada.",
   "sheet.imported": { one: "Importada 1 folha de etiquetas.", other: "Importadas {n} folhas de etiquetas." },
-  "sheet.importRejected": { one: "1 foi rejeitada (inválida ou com o mesmo ID de uma folha incluída).", other: "{n} foram rejeitadas (inválidas ou com o mesmo ID de uma folha incluída)." },
+  "sheet.importRejected": {
+    one: "1 foi rejeitada (inválida ou com o mesmo ID de uma folha incluída).",
+    other: "{n} foram rejeitadas (inválidas ou com o mesmo ID de uma folha incluída).",
+  },
   "sheet.importInvalid": "O ficheiro não é JSON válido.",
   "sheet.customSuffix": "(personalizada)",
   "sheet.newName": "A minha folha de etiquetas",
@@ -185,7 +200,8 @@ export const pt: Messages = {
   "editor.paddingHint": "Distância entre a borda da etiqueta e o texto",
   "editor.radius": "Raio dos cantos",
   "editor.radiusHint": "Usado apenas na pré-visualização e nos contornos",
-  "editor.hint": "As medidas vêm normalmente na embalagem ou no site do fabricante. Se as margens não forem indicadas, deixe “centrar” ativo. A pré-visualização atualiza enquanto escreve.",
+  "editor.hint":
+    "As medidas vêm normalmente na embalagem ou no site do fabricante. Se as margens não forem indicadas, deixe “centrar” ativo. A pré-visualização atualiza enquanto escreve.",
   "editor.saveNew": "Guardar nova folha",
   "editor.saveChanges": "Guardar alterações",
   "editor.finishFirst": "Guarde ou cancele a edição da folha antes de imprimir.",
@@ -222,9 +238,11 @@ export const pt: Messages = {
   "font.upload": "Usar um tipo de letra próprio…",
   "font.replace": "Mudar o tipo de letra próprio…",
   "font.remove": "Remover o tipo de letra próprio",
-  "font.hint": "Os três tipos de letra padrão imprimem letras da Europa Ocidental. Um tipo de letra TrueType próprio (.ttf) imprime todos os caracteres que contém e fica guardado apenas neste navegador.",
+  "font.hint":
+    "Os três tipos de letra padrão imprimem letras da Europa Ocidental. Um tipo de letra TrueType próprio (.ttf) imprime todos os caracteres que contém e fica guardado apenas neste navegador.",
   "font.loaded": "O tipo de letra «{name}» está pronto",
-  "font.notTrueType": "Só é possível incorporar tipos de letra TrueType (.ttf) no PDF. OpenType/CFF e tipos de letra web (.otf, .woff) não funcionam.",
+  "font.notTrueType":
+    "Só é possível incorporar tipos de letra TrueType (.ttf) no PDF. OpenType/CFF e tipos de letra web (.otf, .woff) não funcionam.",
   "font.unreadable": "Não foi possível ler o ficheiro como tipo de letra.",
   "font.tooBig": "O ficheiro do tipo de letra é demasiado grande (máx. {max} MB).",
   "font.storageFull": "O armazenamento do navegador está cheio – não foi possível guardar o tipo de letra.",
@@ -239,7 +257,8 @@ export const pt: Messages = {
   "opts.offsetY": "Deslocamento Y",
   "opts.offsetXHint": "+ desloca a impressão para a direita",
   "opts.offsetYHint": "+ desloca a impressão para baixo",
-  "opts.alignmentHint": "Imprima a página de calibração em papel normal e encoste-a a uma folha de etiquetas contra a luz. Ajuste se estiver desalinhada.",
+  "opts.alignmentHint":
+    "Imprima a página de calibração em papel normal e encoste-a a uma folha de etiquetas contra a luz. Ajuste se estiver desalinhada.",
 
   "preview.labels": { one: "1 etiqueta", other: "{n} etiquetas" },
   "preview.sheets": { one: "1 folha", other: "{n} folhas" },
@@ -247,7 +266,10 @@ export const pt: Messages = {
   "preview.prev": "Folha anterior",
   "preview.next": "Folha seguinte",
   "preview.clickHint": "Clique numa etiqueta para a marcar como já usada – os endereços passam para a seguinte livre.",
-  "preview.truncated": { one: "1 endereço não cabe por completo – encurte-o ou escolha uma etiqueta maior.", other: "{n} endereços não cabem por completo – encurte-os ou escolha uma etiqueta maior." },
+  "preview.truncated": {
+    one: "1 endereço não cabe por completo – encurte-o ou escolha uma etiqueta maior.",
+    other: "{n} endereços não cabem por completo – encurte-os ou escolha uma etiqueta maior.",
+  },
   "preview.usedTitle": "Etiqueta {n}: marcada como usada – clique para libertar",
   "preview.freeTitle": "Etiqueta {n} – clique para marcar como usada",
   "preview.aria": "Pré-visualização, folha {page} de {pages}",
@@ -269,7 +291,10 @@ export const pt: Messages = {
   "stamps.total": "Total",
   "stamps.split": "Separar Europa e resto do mundo",
   "stamps.currency": "Moeda",
-  "stamps.unknown": { one: "O país de 1 destinatário não foi reconhecido – contado como resto do mundo.", other: "O país de {n} destinatários não foi reconhecido – contado como resto do mundo." },
+  "stamps.unknown": {
+    one: "O país de 1 destinatário não foi reconhecido – contado como resto do mundo.",
+    other: "O país de {n} destinatários não foi reconhecido – contado como resto do mundo.",
+  },
   "stamps.disclaimer": "As zonas e os preços variam consoante o operador postal – confirme antes de comprar.",
   "stamps.byCountry": "Por país",
   "stamps.details": "Preços, folhas e stock",
@@ -286,7 +311,8 @@ export const pt: Messages = {
   "calib.caption": "{sheet} · {cols}×{rows} · deslocamento X {x} mm, Y {y} mm · imprimir a 100 %",
 
   "err.auth.invalidClientId": "O ID de cliente OAuth está em falta ou é inválido.",
-  "err.auth.loadFailed": "Não foi possível carregar o início de sessão Google. Está sem ligação ou uma extensão do navegador está a bloqueá-lo?",
+  "err.auth.loadFailed":
+    "Não foi possível carregar o início de sessão Google. Está sem ligação ou uma extensão do navegador está a bloqueá-lo?",
   "err.auth.popupClosed": "A janela de início de sessão foi fechada.",
   "err.auth.popupBlocked": "O navegador bloqueou a janela de início de sessão – permita pop-ups para esta página.",
   "err.auth.scopeDenied": "Não foi concedida permissão para ler os contactos.",

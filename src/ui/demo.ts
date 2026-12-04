@@ -10,9 +10,23 @@ export function demoAddresses(): Address[] {
     d("4", { name: "Anna Svensson", street: "Storgatan 5", postalCode: "111 22", city: "Stockholm", country: "Sweden", countryCode: "SE" }),
     d("5", { name: "Mummo ja Ukki", street: "Mökkitie 12", postalCode: "41800", city: "Korpilahti", countryCode: "FI" }),
     d("6", { name: "Esimerkki Oy / Johanna Laine", street: "PL 123", postalCode: "00101", city: "Helsinki", countryCode: "FI" }),
-    d("7", { name: "John Smith", street: "10 Downing Street", city: "London", postalCode: "SW1A 2AA", country: "United Kingdom", countryCode: "GB" }),
+    d("7", {
+      name: "John Smith",
+      street: "10 Downing Street",
+      city: "London",
+      postalCode: "SW1A 2AA",
+      country: "United Kingdom",
+      countryCode: "GB",
+    }),
     d("8", { name: "Erika Mustermann", street: "Hauptstraße 1", postalCode: "10115", city: "Berlin", countryCode: "DE" }),
     d("9", { name: "Maria Silva", street: "Rua Augusta 100", postalCode: "1100-053", city: "Lisboa", countryCode: "PT" }),
-    d("10", { name: "Ana Souza", street: "Av. Paulista 1000", postalCode: "01310-100", city: "São Paulo", region: "SP", countryCode: "BR" }),
+    d("10", {
+      name: "Ana Souza",
+      street: "Av. Paulista 1000",
+      postalCode: "01310-100",
+      city: "São Paulo",
+      region: "SP",
+      countryCode: "BR",
+    }),
   ];
 }

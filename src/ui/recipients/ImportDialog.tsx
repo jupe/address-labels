@@ -24,7 +24,10 @@ export function ImportDialog({
   const [mapping, setMapping] = useState<Mapping>(() => guessMapping(rows));
   const [replace, setReplace] = useState(list.addresses.length === 0);
 
-  const result = useMemo(() => rowsToAddresses(rows, mapping, settings.options.homeCountry, source), [rows, mapping, settings.options.homeCountry, source]);
+  const result = useMemo(
+    () => rowsToAddresses(rows, mapping, settings.options.homeCountry, source),
+    [rows, mapping, settings.options.homeCountry, source],
+  );
   const width = mapping.fields.length;
   const body = mapping.hasHeader ? rows.slice(1) : rows;
   const shown = body.slice(0, PREVIEW_ROWS);
@@ -47,7 +50,12 @@ export function ImportDialog({
           <Button variant="ghost" onClick={onClose}>
             {t("common.cancel")}
           </Button>
-          <Button variant="primary" icon="check" disabled={!useful || !result.addresses.length} onClick={() => onImport(result.addresses, replace)}>
+          <Button
+            variant="primary"
+            icon="check"
+            disabled={!useful || !result.addresses.length}
+            onClick={() => onImport(result.addresses, replace)}
+          >
             {t("import.do")}
           </Button>
         </>
@@ -55,7 +63,11 @@ export function ImportDialog({
     >
       <p class="muted">{t("import.intro", { n: body.length })}</p>
       <label class="check">
-        <input type="checkbox" checked={mapping.hasHeader} onChange={(e) => setMapping({ ...mapping, hasHeader: (e.target as HTMLInputElement).checked })} />
+        <input
+          type="checkbox"
+          checked={mapping.hasHeader}
+          onChange={(e) => setMapping({ ...mapping, hasHeader: (e.target as HTMLInputElement).checked })}
+        />
         {t("import.hasHeader")}
       </label>
 

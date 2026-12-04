@@ -89,7 +89,8 @@ interface AddressDto {
   countryCode?: string;
 }
 
-const pickPrimary = <T extends { metadata?: FieldMeta }>(xs: T[] | undefined): T | undefined => xs?.find((x) => x.metadata?.primary) ?? xs?.[0];
+const pickPrimary = <T extends { metadata?: FieldMeta }>(xs: T[] | undefined): T | undefined =>
+  xs?.find((x) => x.metadata?.primary) ?? xs?.[0];
 
 export function pickAddress(list: AddressDto[] | undefined): AddressDto | undefined {
   if (!list?.length) return undefined;

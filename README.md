@@ -32,7 +32,7 @@ Print address labels for postcards and letters. Recipients can come from **Googl
 1. Open the app (GitHub Pages or `dist/index.html`).
 2. The app is split into four tabs. The print buttons stay at the bottom the whole time.
    **Step 1 – Recipients:** fetch them from Google, drop a spreadsheet, paste, or add by hand. Check any flagged entries.
-3. **Step 2 – Label sheet:** pick your sheet, with a live preview beside it. *Print settings* covers the sending country, skipping already-used labels, and so on.
+3. **Step 2 – Label sheet:** pick your sheet, with a live preview beside it. _Print settings_ covers the sending country, skipping already-used labels, and so on.
 4. **Step 3 – Preview:** check the result.
 5. **Step 4 – Stamps:** see how many stamps to buy.
 6. The first time, print the **calibration page** on plain paper, hold it against a label sheet up to the light, and correct with **Shift X/Y** if needed.

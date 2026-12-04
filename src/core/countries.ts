@@ -15,8 +15,10 @@ const CODE_SET = new Set(COUNTRY_CODES);
 
 /** Countries usually priced as "Europe" by postal operators. */
 export const EUROPE = new Set(
-  ("AD AL AM AT AX AZ BA BE BG BY CH CY CZ DE DK EE ES FI FO FR GB GE GG GI GR HR HU IE IM IS IT JE " +
-    "LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS RU SE SI SJ SK SM TR UA VA XK").split(" "),
+  (
+    "AD AL AM AT AX AZ BA BE BG BY CH CY CZ DE DK EE ES FI FO FR GB GE GG GI GR HR HU IE IM IS IT JE " +
+    "LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS RU SE SI SJ SK SM TR UA VA XK"
+  ).split(" "),
 );
 
 /** Countries whose postal codes are plain 5-digit numbers (leading zeros matter). */
@@ -26,13 +28,36 @@ export const FIVE_DIGIT_POSTCODE = new Set(["FI", "DE", "FR", "IT", "ES", "US", 
 const LOOKUP_LANGS = ["en", "fi", "sv", "de", "pt", "fr", "es", "it", "nl", "da", "nb", "et", "pl"];
 
 const ALIASES: Record<string, string> = {
-  usa: "US", "u s a": "US", "u s": "US", "united states of america": "US", america: "US", yhdysvallat: "US", "vereinigte staaten": "US", eua: "US", "estados unidos da america": "US",
-  uk: "GB", "u k": "GB", england: "GB", scotland: "GB", wales: "GB", "northern ireland": "GB", "great britain": "GB", britain: "GB", englanti: "GB", "iso britannia": "GB", grossbritannien: "GB",
-  holland: "NL", hollanti: "NL",
-  "czech republic": "CZ", tsekki: "CZ",
-  "south korea": "KR", "etela korea": "KR",
-  russia: "RU", venaja: "RU",
-  "ahvenanmaa": "AX", aland: "AX",
+  usa: "US",
+  "u s a": "US",
+  "u s": "US",
+  "united states of america": "US",
+  america: "US",
+  yhdysvallat: "US",
+  "vereinigte staaten": "US",
+  eua: "US",
+  "estados unidos da america": "US",
+  uk: "GB",
+  "u k": "GB",
+  england: "GB",
+  scotland: "GB",
+  wales: "GB",
+  "northern ireland": "GB",
+  "great britain": "GB",
+  britain: "GB",
+  englanti: "GB",
+  "iso britannia": "GB",
+  grossbritannien: "GB",
+  holland: "NL",
+  hollanti: "NL",
+  "czech republic": "CZ",
+  tsekki: "CZ",
+  "south korea": "KR",
+  "etela korea": "KR",
+  russia: "RU",
+  venaja: "RU",
+  ahvenanmaa: "AX",
+  aland: "AX",
 };
 
 export function normalizeName(s: string): string {
@@ -109,7 +134,21 @@ export function countryOptions(lang: string): { code: string; name: string }[] {
 
 /** Home country guessed from browser locales ("de-AT" → AT, "fi" → FI). */
 export function guessHomeCountry(locales: readonly string[]): string {
-  const LANG_DEFAULT: Record<string, string> = { fi: "FI", sv: "SE", de: "DE", pt: "PT", da: "DK", nb: "NO", no: "NO", et: "EE", fr: "FR", es: "ES", it: "IT", nl: "NL", pl: "PL" };
+  const LANG_DEFAULT: Record<string, string> = {
+    fi: "FI",
+    sv: "SE",
+    de: "DE",
+    pt: "PT",
+    da: "DK",
+    nb: "NO",
+    no: "NO",
+    et: "EE",
+    fr: "FR",
+    es: "ES",
+    it: "IT",
+    nl: "NL",
+    pl: "PL",
+  };
   for (const loc of locales) {
     const region = loc.split(/[-_]/)[1];
     if (region && region.length === 2 && isKnownCode(region)) return region.toUpperCase();
