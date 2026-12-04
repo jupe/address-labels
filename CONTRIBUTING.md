@@ -1,5 +1,7 @@
 # Contributing
 
+Using an AI assistant? It should follow [AGENTS.md](AGENTS.md); `CLAUDE.md` and `.github/copilot-instructions.md` point to it.
+
 Thanks for helping! Bug reports, new label sheets, translations and code are all welcome.
 
 ## Ground rules
@@ -46,6 +48,7 @@ Country-specific rules are in `src/core/address.ts`, with tests in `address.test
 ## Commits and pull requests
 
 - Keep each pull request to one topic.
+- If you change the UI, add screenshots to the pull request description (demo data only, never real addresses).
 - Write commit messages in the [Conventional Commits](https://www.conventionalcommits.org/) style used in this repository: `feat: …`, `fix: …`, `docs: …`, `ci: …`, `style: …`.
 - Never commit personal data (real address lists, CSV exports, PDFs) or credentials. `.gitignore` blocks the common cases, but please check `git status` before committing.
 
