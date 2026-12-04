@@ -1,9 +1,9 @@
 import { bytesToBase64, checkFont } from "../../core/pdf";
-import type { FontFamily, RenderOptions } from "../../core/plan";
+import { LINE_SPACINGS, type FontFamily, type RenderOptions } from "../../core/plan";
 import { pickFile } from "../files";
 import { CUSTOM_FONT_CSS, fontStack } from "../fonts";
 import { useI18n } from "../../i18n";
-import { Button, Field, NumField } from "../kit";
+import { Button, Field, NumField, Toggle } from "../kit";
 import { useApp } from "../state";
 import { CountrySelect } from "../CountrySelect";
 
@@ -103,6 +103,24 @@ export function PrintOptions() {
             <option value="center">{t("opts.alignCenter")}</option>
           </select>
         </Field>
+        <Field label={t("style.lineSpacing")}>
+          <select value={String(o.lineSpacing)} onChange={(e) => set({ lineSpacing: Number((e.target as HTMLSelectElement).value) })}>
+            {LINE_SPACINGS.map((v, i) => (
+              <option key={v} value={String(v)}>
+                {t((["style.spacingTight", "style.spacingNormal", "style.spacingRelaxed", "style.spacingAiry"] as const)[i])}
+              </option>
+            ))}
+            {!LINE_SPACINGS.includes(o.lineSpacing as (typeof LINE_SPACINGS)[number]) && (
+              <option value={String(o.lineSpacing)}>{o.lineSpacing}</option>
+            )}
+          </select>
+        </Field>
+        <div class="field toggle-field">
+          <Toggle checked={o.boldName} onChange={(boldName) => set({ boldName })}>
+            {t("style.boldName")}
+          </Toggle>
+          {o.boldName && family === "custom" && <span class="field-hint">{t("style.boldCustomHint")}</span>}
+        </div>
         <div class="font-own">
           <span class="row wrap">
             <Button size="sm" icon="upload" onClick={uploadFont}>
@@ -118,6 +136,18 @@ export function PrintOptions() {
         </div>
         <Field label={t("opts.home")} hint={t("opts.homeHint")}>
           <CountrySelect value={o.homeCountry} onChange={(homeCountry) => set({ homeCountry })} />
+        </Field>
+      </fieldset>
+      <fieldset>
+        <legend>{t("style.sender")}</legend>
+        <Field label={t("style.senderLabel")} hint={t("style.senderHint")} class="grow-field">
+          <input
+            type="text"
+            value={o.sender}
+            maxLength={200}
+            placeholder={t("style.senderPlaceholder")}
+            onInput={(e) => set({ sender: (e.target as HTMLInputElement).value })}
+          />
         </Field>
       </fieldset>
       <fieldset>
