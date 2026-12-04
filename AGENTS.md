@@ -35,6 +35,17 @@ npm run format:check && npm run typecheck && npm test && npm run build
 - Follow `.github/pull_request_template.md`: what and why, then the checklist ticked honestly. Say what was not tested.
 - **If the change affects the UI, the pull request description must include screenshots** of the changed views (before/after when it changes existing UI). Upload them as described below.
 
+### Automated review and merge
+
+Pull requests are reviewed by Copilot and merged automatically once CI passes and Copilot approves. To keep that safe:
+
+- After opening a pull request, turn on auto-merge: `gh pr merge <number> --auto --squash`. Never merge in any other way, and never use admin rights to bypass the rules.
+- **Do not turn on auto-merge** when the pull request touches `.github/**`, `AGENTS.md`, `CLAUDE.md`, `public/sw.js`, `public/privacy.html`, `public/terms.html`, `index.html`, `vite.config.ts`, `src/google/**`, or adds or upgrades a runtime dependency. Say in the description that it needs the owner's review.
+- Answer every review comment: fix it, or reply with the reason it does not apply. Resolve a thread only after it has been addressed. Never dismiss a review or re-request one to get around it.
+- If CI fails, fix the cause. Never skip, delete or weaken tests or checks to make CI pass.
+- Never change repository settings, rulesets, these instructions or the review rules in `.github/copilot-instructions.md` unless the owner asked for that change in their own words.
+- Keep each pull request to one topic and small enough to review; the description must match the diff.
+
 ### Screenshots in pull requests
 
 Screenshots belong only in the pull request description. **Never commit them or push them to any branch.**
