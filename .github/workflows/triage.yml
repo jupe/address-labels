@@ -13,7 +13,8 @@ on:
   issue_comment:
     types: [created]
   schedule:
-    # Daily: issues nobody has triaged yet, e.g. opened by automation.
+    # Daily: issues not triaged yet (e.g. opened by automation) or whose
+    # last run stopped before it finished.
     - cron: "23 5 * * *"
   workflow_dispatch:
     inputs:
@@ -22,10 +23,6 @@ on:
         required: true
 
 permissions: {}
-
-concurrency:
-  group: triage-${{ github.event.issue.number || inputs.issue || 'daily' }}
-  cancel-in-progress: true
 
 jobs:
   pick:
@@ -51,7 +48,7 @@ jobs:
             exit 0
           fi
           list=$(gh issue list --state open --limit 100 --json number,labels --jq \
-            '[.[] | select([.labels[].name] | any(. == "needs-info" or . == "needs-decision" or . == "ready") | not) | .number] | .[:5]')
+            '[.[] | select([.labels[].name] | any(. == "needs-info" or . == "needs-decision" or . == "ready" or . == "wontfix") | not) | .number] | .[:5]')
           echo "issues=$list" >> "$GITHUB_OUTPUT"
 
   triage:
@@ -62,6 +59,11 @@ jobs:
     permissions:
       contents: read
       issues: write
+    # One run at a time per issue, whatever started it (event, daily or
+    # manual). A newer run waits; apply.mjs re-reads the issue before acting.
+    concurrency:
+      group: triage-issue-${{ matrix.issue }}
+      cancel-in-progress: false
     strategy:
       max-parallel: 1
       matrix:
@@ -101,18 +103,18 @@ jobs:
         run: node .github/triage/context.mjs
 
       - name: Prepare instructions
-        if: steps.token.outputs.ok == 'true' && steps.ctx.outputs.skip != 'true'
+        if: steps.token.outputs.ok == 'true' && steps.ctx.outputs.mode == 'triage'
         env:
           OWNER: ${{ github.repository_owner }}
         run: sed "s/{{OWNER}}/$OWNER/g" .github/triage/instructions.md > system.txt
 
       - name: Install Copilot CLI
-        if: steps.token.outputs.ok == 'true' && steps.ctx.outputs.skip != 'true'
+        if: steps.token.outputs.ok == 'true' && steps.ctx.outputs.mode == 'triage'
         run: npm install --global @github/copilot@1.0.120
 
       - name: Ask the triage agent
         id: ai
-        if: steps.token.outputs.ok == 'true' && steps.ctx.outputs.skip != 'true'
+        if: steps.token.outputs.ok == 'true' && steps.ctx.outputs.mode == 'triage'
         uses: actions/ai-inference@2c43c91ae16266ca159d311430343c67a5ffa222 # v3
         with:
           prompt-file: prompt.txt
@@ -122,9 +124,10 @@ jobs:
           COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_PAT }}
 
       - name: Apply the decision
-        if: steps.token.outputs.ok == 'true' && steps.ctx.outputs.skip != 'true'
+        if: steps.token.outputs.ok == 'true' && steps.ctx.outputs.mode != 'skip'
         env:
           CONTEXT_FILE: context.json
           RESPONSE_FILE: ${{ steps.ai.outputs.response-file }}
           OWNER: ${{ github.repository_owner }}
+          MODE: ${{ steps.ctx.outputs.mode }}
         run: node .github/triage/apply.mjs
