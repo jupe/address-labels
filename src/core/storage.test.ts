@@ -106,4 +106,43 @@ describe("lists storage", () => {
     expect(st.has("address-labels:list")).toBe(false);
     expect(S.loadLists().activeId).toBe(s.activeId);
   });
+
+  it("backs up everything and restores it into an empty browser", () => {
+    S.saveSettings({ ...S.loadSettings(), layoutId: "oma" });
+    S.saveCustomLayouts([custom]);
+    const lists = S.loadLists();
+    lists.lists[0].name = "Joulu";
+    lists.lists[0].addresses = [{ id: "a", name: "Matti" } as never];
+    S.saveLists(lists);
+    S.saveCustomFont({ name: "Oma.ttf", data: "AAEC" });
+    const json = JSON.stringify(S.exportBackup());
+
+    S.useStore(fakeStore());
+    const b = S.parseBackup(json);
+    expect(S.summarizeBackup(b)).toMatchObject({ lists: 1, addresses: 1, layouts: 1, font: true });
+    expect(S.restoreBackup(b, "replace")).toBe(true);
+    expect(S.loadSettings().layoutId).toBe("oma");
+    expect(S.loadCustomLayouts().map((l) => l.id)).toEqual(["oma"]);
+    expect(S.loadLists().lists[0].name).toBe("Joulu");
+    expect(S.loadCustomFont()?.name).toBe("Oma.ttf");
+  });
+
+  it("merges lists from a backup, keeping the newer copy of a list", () => {
+    const lists = S.loadLists();
+    lists.lists[0] = { ...lists.lists[0], name: "Joulu", updated: "2026-12-01T00:00:00Z", addresses: [{ id: "a" } as never] };
+    S.saveLists(lists);
+    const backup = S.parseBackup(JSON.stringify(S.exportBackup()));
+    backup.lists.lists[0] = { ...backup.lists.lists[0], name: "Joulu (uudempi)", updated: "2026-12-05T00:00:00Z" };
+    backup.lists.lists.push({ ...backup.lists.lists[0], id: "list-other", name: "Häät" });
+    S.saveSettings({ ...S.loadSettings(), layoutId: "mine" });
+    expect(S.restoreBackup(backup, "merge")).toBe(true);
+    expect(S.loadLists().lists.map((l) => l.name)).toEqual(["Joulu (uudempi)", "Häät"]);
+    expect(S.loadSettings().layoutId).toBe("mine");
+  });
+
+  it("rejects files that are not backups", () => {
+    expect(() => S.parseBackup("{}")).toThrow("backup.invalid");
+    expect(() => S.parseBackup("not json")).toThrow("backup.invalid");
+    expect(() => S.parseBackup(JSON.stringify({ format: "address-labels-backup", version: 2, lists: {} }))).toThrow("backup.invalid");
+  });
 });

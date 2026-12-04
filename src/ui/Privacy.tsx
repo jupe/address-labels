@@ -6,6 +6,7 @@ import { Icon } from "./icons";
 import { Button, Dialog } from "./kit";
 import { isLocalFile, OFFLINE_FILE, siteUrl } from "./offline";
 import { useApp } from "./state";
+import { BackupDialog } from "./Backup";
 
 function Points() {
   const { t } = useI18n();
@@ -118,6 +119,7 @@ export function PrivacyDialog({ open, onClose }: { open: boolean; onClose: () =>
 export function Footer() {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
+  const [backup, setBackup] = useState(false);
   const deleteAll = useDeleteAll();
   return (
     <footer class="site-footer">
@@ -128,6 +130,10 @@ export function Footer() {
       <span class="row">
         <button type="button" class="link" onClick={() => setOpen(true)}>
           {t("privacy.more")}
+        </button>
+        <span aria-hidden="true">·</span>
+        <button type="button" class="link" onClick={() => setBackup(true)}>
+          {t("backup.title")}
         </button>
         <span aria-hidden="true">·</span>
         <button type="button" class="link danger" onClick={deleteAll}>
@@ -151,6 +157,7 @@ export function Footer() {
         </a>
       </span>
       <PrivacyDialog open={open} onClose={() => setOpen(false)} />
+      {backup && <BackupDialog onClose={() => setBackup(false)} />}
     </footer>
   );
 }

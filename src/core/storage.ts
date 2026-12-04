@@ -1,5 +1,6 @@
 /** Persistence in the browser's localStorage (nothing leaves the browser). */
 import type { Address } from "./address";
+import { AppError } from "./errors";
 import { validateLayout, type Layout } from "./layout";
 import type { CustomFont } from "./pdf";
 import { DEFAULT_OPTIONS, type RenderOptions } from "./plan";
@@ -190,5 +191,111 @@ export function migrateLegacyKeys() {
     } catch {
       // Storage full: keep the old copy, it is still readable next time.
     }
+  }
+}
+
+// ---- backup -------------------------------------------------------------
+
+export const BACKUP_FORMAT = "address-labels-backup";
+
+/** Everything the app keeps in this browser, as one file the user saves. */
+export interface Backup {
+  format: typeof BACKUP_FORMAT;
+  version: 1;
+  created: string;
+  settings: Partial<Settings> | null;
+  layouts: Layout[];
+  lists: ListsState;
+  font: CustomFont | null;
+}
+
+export interface BackupSummary {
+  created: string;
+  lists: number;
+  addresses: number;
+  layouts: number;
+  font: boolean;
+}
+
+export function exportBackup(): Backup {
+  return {
+    format: BACKUP_FORMAT,
+    version: 1,
+    created: new Date().toISOString(),
+    settings: read<Partial<Settings> | null>("settings", null),
+    layouts: saveableLayouts(loadCustomLayouts()),
+    lists: loadLists(),
+    font: loadCustomFont(),
+  };
+}
+
+const saveableLayouts = (layouts: Layout[]) => layouts.map(({ builtin: _b, ...rest }) => rest as Layout);
+
+/** Reads and checks a backup file. Throws AppError("backup.invalid") for anything else. */
+export function parseBackup(json: string): Backup {
+  let data: Partial<Backup>;
+  try {
+    data = JSON.parse(json);
+  } catch {
+    throw new AppError("backup.invalid");
+  }
+  const lists = normalizeLists(data?.lists);
+  if (!data || data.format !== BACKUP_FORMAT || data.version !== 1 || !lists) throw new AppError("backup.invalid");
+  const font = data.font && typeof data.font.name === "string" && typeof data.font.data === "string" ? data.font : null;
+  return {
+    format: BACKUP_FORMAT,
+    version: 1,
+    created: typeof data.created === "string" ? data.created : "",
+    settings: data.settings && typeof data.settings === "object" ? data.settings : null,
+    layouts: Array.isArray(data.layouts) ? data.layouts.filter((l) => l && typeof l.id === "string" && validateLayout(l).length === 0) : [],
+    lists,
+    font,
+  };
+}
+
+export function summarizeBackup(b: Backup): BackupSummary {
+  return {
+    created: b.created,
+    lists: b.lists.lists.length,
+    addresses: b.lists.lists.reduce((n, l) => n + l.addresses.length, 0),
+    layouts: b.layouts.length,
+    font: !!b.font,
+  };
+}
+
+/**
+ * replace: this browser gets exactly what is in the backup.
+ * merge: lists and sheets from the backup are added; a list that exists in
+ * both keeps the newer version. Settings and font stay as they are.
+ * Returns false when the browser's storage is full.
+ */
+export function restoreBackup(b: Backup, mode: "replace" | "merge"): boolean {
+  try {
+    if (mode === "replace") {
+      for (const key of KEYS) store.removeItem(PREFIX + key);
+      if (b.settings) store.setItem(PREFIX + "settings", JSON.stringify(b.settings));
+      store.setItem(PREFIX + "layouts", JSON.stringify(saveableLayouts(b.layouts)));
+      store.setItem(PREFIX + "lists", JSON.stringify(b.lists));
+      if (b.font) store.setItem(PREFIX + "font", JSON.stringify(b.font));
+      return true;
+    }
+    const current = loadLists();
+    const byId = new Map(current.lists.map((l) => [l.id, l]));
+    for (const l of b.lists.lists) {
+      const mine = byId.get(l.id);
+      if (!mine || l.updated > mine.updated) byId.set(l.id, l);
+    }
+    // An empty, never used first list is not worth keeping next to restored ones.
+    const all = [...byId.values()];
+    const used = all.filter((l) => l.addresses.length || l.name);
+    const lists = used.length ? used : all;
+    const activeId = lists.some((l) => l.id === current.activeId) ? current.activeId : lists[0].id;
+    store.setItem(PREFIX + "lists", JSON.stringify({ lists, activeId }));
+    const layouts = new Map(loadCustomLayouts().map((l) => [l.id, l]));
+    for (const l of b.layouts) if (!layouts.has(l.id)) layouts.set(l.id, l);
+    store.setItem(PREFIX + "layouts", JSON.stringify(saveableLayouts([...layouts.values()])));
+    return true;
+  } catch {
+    return false;
   }
 }

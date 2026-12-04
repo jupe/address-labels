@@ -1940,3 +1940,93 @@ details.callout p {
     padding-bottom: 100px;
   }
 }
+
+/* Households and duplicates */
+.callout.suggest {
+  align-items: center;
+  flex-wrap: wrap;
+}
+.merge-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.merge-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.merge-card header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  color: var(--accent);
+}
+.merge-card header strong {
+  color: var(--ink);
+}
+.merge-names {
+  margin: 0;
+  font-weight: 600;
+}
+.merge-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.merge-options label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.merge-options label.on {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+.merge-done {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ok);
+  font-weight: 600;
+}
+.household-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+/* Backup */
+.backup h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.backup hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 4px 0;
+  width: 100%;
+}
+.backup-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
+}
+.backup-summary p {
+  margin: 0;
+}

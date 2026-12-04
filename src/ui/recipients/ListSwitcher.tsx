@@ -4,6 +4,7 @@ import { useI18n } from "../../i18n";
 import { Icon } from "../icons";
 import { Button, Dialog, Field } from "../kit";
 import { useApp } from "../state";
+import { BackupDialog } from "../Backup";
 
 type NameDialog = { mode: "new" | "duplicate" | "rename"; name: string };
 
@@ -13,6 +14,7 @@ export function ListSwitcher() {
   const { lists, setLists, list } = useApp();
   const [dialog, setDialog] = useState<NameDialog | null>(null);
   const [menu, setMenu] = useState(false);
+  const [backup, setBackup] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!menu) return;
@@ -97,10 +99,15 @@ export function ListSwitcher() {
             <button role="menuitem" class="danger" onClick={remove}>
               <Icon name="trash" size={16} /> {t("lists.delete")}
             </button>
+            <hr />
+            <button role="menuitem" onClick={() => setBackup(true)}>
+              <Icon name="download" size={16} /> {t("backup.menu")}
+            </button>
           </div>
         )}
       </div>
 
+      {backup && <BackupDialog onClose={() => setBackup(false)} />}
       {dialog && (
         <Dialog
           open

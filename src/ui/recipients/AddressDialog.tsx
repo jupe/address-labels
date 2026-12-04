@@ -12,6 +12,7 @@ export function AddressDialog({
   homeCountry,
   onSave,
   onDelete,
+  onSeparate,
   onClose,
 }: {
   address: Address;
@@ -21,6 +22,8 @@ export function AddressDialog({
   homeCountry: string;
   onSave: (a: Address) => void;
   onDelete: () => void;
+  /** Split a combined household label back into its people. */
+  onSeparate?: () => void;
   onClose: () => void;
 }) {
   const { t, lang } = useI18n();
@@ -221,6 +224,18 @@ export function AddressDialog({
             </ul>
           )}
           {address.source === "google" && <p class="hint">{t("edit.onlyThisList")}</p>}
+          {!!address.members?.length && (
+            <div class="household-info">
+              <p class="hint">
+                <Icon name="users" size={14} /> {t("household.madeFrom", { names: address.members.map((m) => m.name).join(", ") })}
+              </p>
+              {onSeparate && (
+                <Button size="sm" variant="ghost" icon="users" onClick={onSeparate}>
+                  {t("household.separate")}
+                </Button>
+              )}
+            </div>
+          )}
         </aside>
         <button type="submit" hidden />
       </form>

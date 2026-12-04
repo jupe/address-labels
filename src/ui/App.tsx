@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { carryAlternative, type Address } from "../core/address";
 import { activeList, setSent, updateList, type RecipientList as RecipientListData } from "../core/lists";
+import { hiddenIds } from "../core/households";
 import { sortAddresses } from "../core/sort";
 import { guessHomeCountry } from "../core/countries";
 import { perPage, type Layout } from "../core/layout";
@@ -191,7 +192,7 @@ export function App() {
 
   const onContacts: OnContacts = (r) => {
     // A contact already on the list (same vCard UID) is not added twice.
-    const known = new Set(list.addresses.map((a) => a.id));
+    const known = new Set([...list.addresses.map((a) => a.id), ...hiddenIds(list)]);
     const fresh = r.addresses.filter((a) => !known.has(a.id));
     addAddresses(fresh, false);
     setWithoutAddress(r.withoutAddress);
@@ -199,7 +200,10 @@ export function App() {
     else notify("ok", t("contacts.added", { n: fresh.length }));
   };
 
-  function onFetched(r: FetchResult, labelNames: string[]) {
+  function onFetched(fetched: FetchResult, labelNames: string[]) {
+    // People combined into a household label, or removed as duplicates, are not added back.
+    const hidden = hiddenIds(list);
+    const r = { ...fetched, addresses: fetched.addresses.filter((a) => !hidden.has(a.id)) };
     const keep = list.addresses.filter((a) => a.source !== "google" || a.edited);
     setWithoutAddress(r.withoutAddress);
     if (list.addresses.length && keep.length && !confirm(t("google.replaceConfirm"))) {
