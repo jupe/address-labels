@@ -1,3 +1,5 @@
+import { countryFromText, countryName, isKnownCode } from "./countries";
+
 /** A postal address for one recipient. */
 export interface Address {
   /** Stable id within the current list (Google resource name or generated). */
@@ -46,28 +48,24 @@ export function hasPostalData(a: Address): boolean {
 // Countries where the postal code comes after the city ("City, REGION CODE").
 const CODE_AFTER_CITY = new Set(["US", "CA", "AU", "GB", "IE", "NZ"]);
 // Countries whose addresses do not use a region line.
-const NO_REGION = new Set(["FI", "SE", "NO", "DK", "EE", "DE", "AT", "CH", "NL", "BE", "FR"]);
+const NO_REGION = new Set(["FI", "SE", "NO", "DK", "EE", "DE", "AT", "CH", "NL", "BE", "FR", "PT", "ES", "IT", "PL"]);
 
-const COUNTRY_NAMES: Record<string, string> = {
-  suomi: "FI", finland: "FI",
-  ruotsi: "SE", sweden: "SE", sverige: "SE",
-  norja: "NO", norway: "NO", norge: "NO",
-  tanska: "DK", denmark: "DK", danmark: "DK",
-  viro: "EE", estonia: "EE", eesti: "EE",
-  saksa: "DE", germany: "DE", deutschland: "DE",
-  "united states": "US", usa: "US", yhdysvallat: "US",
-  "united kingdom": "GB", uk: "GB", "iso-britannia": "GB",
-};
-
+/** ISO code of the destination: explicit code, else recognised country name; "" if none. */
 export function countryCodeOf(a: Address): string {
-  if (a.countryCode.trim()) return a.countryCode.trim().toUpperCase();
-  return COUNTRY_NAMES[a.country.trim().toLowerCase()] ?? "";
+  if (a.countryCode.trim() && isKnownCode(a.countryCode.trim())) return a.countryCode.trim().toUpperCase();
+  return countryFromText(a.country);
 }
 
+/** Domestic = same as home country, or no country information at all. */
 export function isDomestic(a: Address, homeCountry: string): boolean {
   const code = countryCodeOf(a);
   if (code) return code === homeCountry.toUpperCase();
-  return !a.country.trim(); // no country information → assume domestic
+  return !a.country.trim();
+}
+
+/** Destination ISO code, treating "no country" as the home country. */
+export function destinationOf(a: Address, homeCountry: string): string {
+  return countryCodeOf(a) || (a.country.trim() ? "" : homeCountry.toUpperCase());
 }
 
 function splitLines(text: string): string[] {
@@ -77,9 +75,10 @@ function splitLines(text: string): string[] {
 /**
  * Lines printed on the label.
  *
- * Hand-edited `lines` win. Otherwise fields are laid out by the destination
- * country's convention; domestic Finnish mail follows Posti ("00100 HELSINKI")
- * and foreign mail gets the country in capitals on the last line.
+ * Hand-written `lines` win. Otherwise fields are laid out by the destination
+ * country's convention. Following Posti and UPU guidance, the locality is in
+ * capitals for Finnish and all international mail, and foreign mail gets the
+ * country in capitals on the last line.
  */
 export function formatAddress(a: Address, homeCountry = "FI"): string[] {
   if (a.lines && a.lines.some((l) => l.trim())) {
@@ -89,26 +88,42 @@ export function formatAddress(a: Address, homeCountry = "FI"): string[] {
   if (a.name.trim()) lines.push(a.name.trim());
   for (const part of [a.street, a.extended, a.poBox]) lines.push(...splitLines(part));
 
-  const code = countryCodeOf(a);
-  const domestic = isDomestic(a, homeCountry);
+  const home = homeCountry.toUpperCase();
+  const domestic = isDomestic(a, home);
+  const dest = destinationOf(a, home);
   const postal = a.postalCode.trim();
-  const city = a.city.trim();
   const region = a.region.trim();
+  const city = !domestic || dest === "FI" ? a.city.trim().toUpperCase() : a.city.trim();
 
   let locality: string;
-  if (CODE_AFTER_CITY.has(code)) {
+  if (CODE_AFTER_CITY.has(dest)) {
     const cityPart = [city, region].filter(Boolean).join(", ");
     locality = [cityPart, postal].filter(Boolean).join(" ");
   } else {
-    const upper = code === "FI" || (code === "" && homeCountry.toUpperCase() === "FI");
-    locality = [postal, upper ? city.toUpperCase() : city].filter(Boolean).join(" ");
-    if (region && !NO_REGION.has(code)) locality = locality ? `${locality}, ${region}` : region;
+    locality = [postal, city].filter(Boolean).join(" ");
+    if (region && !NO_REGION.has(dest)) locality = locality ? `${locality}, ${region}` : region;
   }
   if (locality) lines.push(locality);
 
   if (!domestic) {
-    const country = a.country.trim() || code;
+    const country = a.country.trim() || countryName(dest, "en");
     if (country) lines.push(country.toUpperCase());
   }
   return lines;
+}
+
+export type AddressIssue = "noName" | "noStreet" | "noPostalCode" | "noCity" | "unknownCountry";
+
+/** Missing pieces worth flagging in the UI (not enforced). */
+export function addressIssues(a: Address, homeCountry = "FI"): AddressIssue[] {
+  if (a.lines && a.lines.some((l) => l.trim())) {
+    return a.lines.filter((l) => l.trim()).length < 2 ? ["noStreet"] : [];
+  }
+  const issues: AddressIssue[] = [];
+  if (!a.name.trim()) issues.push("noName");
+  if (!a.street.trim() && !a.poBox.trim()) issues.push("noStreet");
+  if (!a.postalCode.trim() && destinationOf(a, homeCountry) !== "IE") issues.push("noPostalCode");
+  if (!a.city.trim()) issues.push("noCity");
+  if (a.country.trim() && !countryCodeOf(a)) issues.push("unknownCountry");
+  return issues;
 }

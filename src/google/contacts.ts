@@ -1,12 +1,13 @@
 /** Google People API calls made directly from the browser. */
 import { emptyAddress, type Address } from "../core/address";
+import { AppError } from "../core/errors";
 
 const API = "https://people.googleapis.com/v1";
 const BATCH = 200; // people:batchGet limit
 
-export class AuthExpiredError extends Error {
+export class AuthExpiredError extends AppError {
   constructor() {
-    super("Google-kirjautuminen on vanhentunut. Kirjaudu uudelleen.");
+    super("auth.expired");
   }
 }
 
@@ -30,9 +31,8 @@ async function get<T>(path: string, token: string, f: Fetch): Promise<T> {
     } catch {
       /* ignore */
     }
-    if (res.status === 403 && /People API has not been used|disabled/i.test(msg))
-      msg = "People API ei ole käytössä Google Cloud -projektissa. Ota se käyttöön (ks. ohjeet).";
-    throw new Error(`Google People API: ${msg}`);
+    if (res.status === 403 && /People API has not been used|disabled/i.test(msg)) throw new AppError("api.disabled", msg);
+    throw new AppError("api.failed", msg);
   }
   return res.json() as Promise<T>;
 }

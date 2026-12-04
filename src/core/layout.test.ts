@@ -39,15 +39,15 @@ describe("validateLayout", () => {
   const base: Layout = { id: "x", name: "X", page: "A4", cols: 3, rows: 8, labelWidth: 70, labelHeight: 36 };
 
   it("rejects a grid wider than the page", () => {
-    expect(validateLayout({ ...base, labelWidth: 75 }).join()).toMatch(/leveyttä/);
+    expect(validateLayout({ ...base, labelWidth: 75 })).toEqual([{ code: "tooWide", params: { size: 225, page: 210 } }]);
   });
 
   it("rejects margins that push labels off the page", () => {
-    expect(validateLayout({ ...base, cols: 1, marginLeft: 150 }).join()).toMatch(/oikean reunan/);
+    expect(validateLayout({ ...base, cols: 1, marginLeft: 150 })[0].code).toBe("leftOverflow");
   });
 
   it("rejects padding larger than the label", () => {
-    expect(validateLayout({ ...base, padding: 20 }).join()).toMatch(/Sisämarginaali/);
+    expect(validateLayout({ ...base, padding: 20 })[0].code).toBe("paddingTooLarge");
   });
 });
 
@@ -64,4 +64,5 @@ describe("matchesQuery", () => {
 
 it("slugify makes safe ids", () => {
   expect(slugify("Toimiston Äärimmäinen arkki!")).toBe("toimiston-aarimmainen-arkki");
+  expect(slugify("!!")).toBe("sheet");
 });

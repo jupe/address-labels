@@ -69,7 +69,7 @@ function drawOutline(doc: jsPDF, r: LabelRect, layout: Layout, ox: number, oy: n
   else doc.rect(r.x + ox, r.y + oy, r.width, r.height, "S");
 }
 
-export function renderPdf(addresses: Address[], layout: Layout, options: Partial<RenderOptions> = {}, title = "Osoitetarrat"): jsPDF {
+export function renderPdf(addresses: Address[], layout: Layout, options: Partial<RenderOptions> = {}, title = "Address labels"): jsPDF {
   const o = normalizeOptions(options);
   const doc = newDoc(layout, title);
   const pages = planPages(addresses, layout, o, measure());
@@ -91,9 +91,14 @@ export function renderPdf(addresses: Address[], layout: Layout, options: Partial
  * Outlines, centre marks and numbers for every label. Print on plain paper
  * and hold it against a label sheet to check alignment.
  */
-export function renderCalibrationPdf(layout: Layout, options: Partial<RenderOptions> = {}): jsPDF {
+export function renderCalibrationPdf(
+  layout: Layout,
+  options: Partial<RenderOptions> = {},
+  /** Footer text, e.g. "… · print at 100 %" (localized by the caller). */
+  caption?: string,
+): jsPDF {
   const o = normalizeOptions(options);
-  const doc = newDoc(layout, `Kalibrointi – ${layout.name}`);
+  const doc = newDoc(layout, `Calibration – ${layout.name}`);
   const [w, h] = pageSize(layout);
   for (const r of labelRects(layout)) {
     drawOutline(doc, r, layout, o.offsetX, o.offsetY);
@@ -114,9 +119,9 @@ export function renderCalibrationPdf(layout: Layout, options: Partial<RenderOpti
   doc.line(w - 5, h / 2, w, h / 2);
   doc.setFontSize(6.5);
   doc.setTextColor(110);
-  const fmt = (n: number) => `${n >= 0 ? "+" : ""}${n.toFixed(1).replace(".", ",")}`;
+  const fmt = (n: number) => `${n >= 0 ? "+" : ""}${n.toFixed(1)}`;
   doc.text(
-    toPrintable(`${layout.name} · ${layout.cols}×${layout.rows} · siirto X ${fmt(o.offsetX)} mm, Y ${fmt(o.offsetY)} mm · tulosta 100 % koossa`),
+    toPrintable(caption ?? `${layout.name} · ${layout.cols}×${layout.rows} · X ${fmt(o.offsetX)} mm, Y ${fmt(o.offsetY)} mm · 100 %`),
     w / 2,
     Math.max(2.5, Math.min(marginTop(layout) / 2 + 1, 8)),
     { align: "center" },

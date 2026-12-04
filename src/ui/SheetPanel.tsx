@@ -273,7 +273,7 @@ export function SheetEditor({ draft, isNew, existingIds, onChange, onSave, onCan
       {errors.length > 0 && (
         <ul class="errors">
           {errors.map((e) => (
-            <li key={e}>{e}</li>
+            <li key={e.code}>{e.code}</li>
           ))}
         </ul>
       )}

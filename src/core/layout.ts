@@ -52,7 +52,7 @@ export const DEFAULT_PADDING = 3;
 
 export function pageSize(l: Layout): [number, number] {
   const size = PAGE_SIZES[l.page];
-  if (!size) throw new Error(`Tuntematon paperikoko ${l.page}`);
+  if (!size) throw new Error(`Unknown page size ${l.page}`);
   return size;
 }
 
@@ -76,42 +76,60 @@ export function perPage(l: Layout): number {
   return l.cols * l.rows;
 }
 
-/** Returns a list of problems (Finnish, shown in the UI); empty when valid. */
-export function validateLayout(l: Layout): string[] {
-  const errors: string[] = [];
+export type LayoutErrorCode =
+  | "nameRequired"
+  | "colsRange"
+  | "rowsRange"
+  | "sizePositive"
+  | "negative"
+  | "unknownPage"
+  | "paddingTooLarge"
+  | "tooWide"
+  | "tooTall"
+  | "negativeMargin"
+  | "leftOverflow"
+  | "topOverflow";
+
+/** A validation problem; `params` are millimetre values for the message. */
+export interface LayoutError {
+  code: LayoutErrorCode;
+  params?: Record<string, number>;
+}
+
+/** Returns a list of problems; empty when valid. */
+export function validateLayout(l: Layout): LayoutError[] {
+  const errors: LayoutError[] = [];
   const num = (v: unknown) => typeof v === "number" && Number.isFinite(v);
-  if (!l.name?.trim()) errors.push("Anna arkille nimi.");
-  if (!Number.isInteger(l.cols) || l.cols < 1 || l.cols > 20) errors.push("Sarakkeita pitää olla 1–20.");
-  if (!Number.isInteger(l.rows) || l.rows < 1 || l.rows > 40) errors.push("Rivejä pitää olla 1–40.");
-  if (!num(l.labelWidth) || !num(l.labelHeight) || l.labelWidth <= 0 || l.labelHeight <= 0)
-    errors.push("Tarran leveyden ja korkeuden pitää olla positiivisia.");
-  for (const [key, label] of [["hGap", "Vaakaväli"], ["vGap", "Pystyväli"], ["cornerRadius", "Kulmapyöristys"], ["padding", "Sisämarginaali"]] as const) {
+  if (!l.name?.trim()) errors.push({ code: "nameRequired" });
+  if (!Number.isInteger(l.cols) || l.cols < 1 || l.cols > 20) errors.push({ code: "colsRange" });
+  if (!Number.isInteger(l.rows) || l.rows < 1 || l.rows > 40) errors.push({ code: "rowsRange" });
+  if (!num(l.labelWidth) || !num(l.labelHeight) || l.labelWidth <= 0 || l.labelHeight <= 0) errors.push({ code: "sizePositive" });
+  for (const key of ["hGap", "vGap", "cornerRadius", "padding"] as const) {
     const v = l[key];
-    if (v != null && (!num(v) || v < 0)) errors.push(`${label} ei voi olla negatiivinen.`);
+    if (v != null && (!num(v) || v < 0)) {
+      errors.push({ code: "negative" });
+      break;
+    }
   }
-  if (!PAGE_SIZES[l.page]) errors.push("Tuntematon paperikoko.");
+  if (!PAGE_SIZES[l.page]) errors.push({ code: "unknownPage" });
   if (errors.length) return errors;
 
   const [pw, ph] = pageSize(l);
   const pad = l.padding ?? DEFAULT_PADDING;
-  if (pad * 2 >= Math.min(l.labelWidth, l.labelHeight)) errors.push("Sisämarginaali ei jätä tilaa tekstille.");
+  if (pad * 2 >= Math.min(l.labelWidth, l.labelHeight)) errors.push({ code: "paddingTooLarge" });
   const gw = gridWidth(l);
   const gh = gridHeight(l);
-  if (gw > pw + TOLERANCE) errors.push(`Tarrat vievät ${fmt(gw)} mm leveyttä, mutta sivu on ${fmt(pw)} mm.`);
-  if (gh > ph + TOLERANCE) errors.push(`Tarrat vievät ${fmt(gh)} mm korkeutta, mutta sivu on ${fmt(ph)} mm.`);
+  if (gw > pw + TOLERANCE) errors.push({ code: "tooWide", params: { size: gw, page: pw } });
+  if (gh > ph + TOLERANCE) errors.push({ code: "tooTall", params: { size: gh, page: ph } });
   if (errors.length) return errors;
   const left = marginLeft(l);
   const top = marginTop(l);
-  if (left < -TOLERANCE || top < -TOLERANCE) errors.push("Marginaali ei voi olla negatiivinen.");
+  if (left < -TOLERANCE || top < -TOLERANCE) errors.push({ code: "negativeMargin" });
   else {
-    if (left + gw > pw + TOLERANCE) errors.push(`Vasen marginaali ${fmt(left)} mm vie tarrat yli sivun oikean reunan.`);
-    if (top + gh > ph + TOLERANCE) errors.push(`Ylämarginaali ${fmt(top)} mm vie tarrat yli sivun alareunan.`);
+    if (left + gw > pw + TOLERANCE) errors.push({ code: "leftOverflow", params: { margin: left } });
+    if (top + gh > ph + TOLERANCE) errors.push({ code: "topOverflow", params: { margin: top } });
   }
   return errors;
-}
-
-function fmt(n: number): string {
-  return n.toFixed(1).replace(".", ",");
 }
 
 /** Labels of one page, row by row (left→right, top→bottom). */
@@ -160,5 +178,5 @@ export function slugify(text: string): string {
     .replace(/[̀-ͯ]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
-  return (slug || "arkki").slice(0, 48);
+  return (slug || "sheet").slice(0, 48);
 }
