@@ -13,6 +13,11 @@ updates:
       runtime:
         dependency-type: production
         update-types: [minor, patch]
+    ignore:
+      # @preact/preset-vite (latest 2.10.6) still requires Babel 7; Babel 8
+      # breaks npm ci. Remove this when the preset accepts @babel/core 8.
+      - dependency-name: "@babel/core"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: "build(deps)"
 

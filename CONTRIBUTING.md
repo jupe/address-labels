@@ -10,7 +10,7 @@ Thanks for helping! Bug reports, new label sheets, translations and code are all
 
 ## Development
 
-Requires Node.js 24 (the version used in CI).
+Requires Node.js 22.22, 24.15 or 26+ (CI uses 26, the current LTS).
 
 ```bash
 npm install

@@ -102,7 +102,7 @@ Google requires the home page, privacy policy and terms to be on the same **auth
 
 ## Development
 
-Requires Node.js 20+.
+Requires Node.js 22.22, 24.15 or 26+.
 
 ```bash
 npm install
