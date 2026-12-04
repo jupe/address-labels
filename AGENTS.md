@@ -50,7 +50,7 @@ npm run format:check && npm run typecheck && npm test && npm run build
 Pull requests are reviewed by Copilot and merged automatically once CI passes and Copilot approves. To keep that safe:
 
 - After opening a pull request, turn on auto-merge: `gh pr merge <number> --auto --squash`. Never merge in any other way, and never use admin rights to bypass the rules.
-- **Do not turn on auto-merge** when the pull request touches `.github/**`, `AGENTS.md`, `CLAUDE.md`, `public/sw.js`, `public/privacy.html`, `public/terms.html`, `index.html`, `vite.config.ts`, `src/google/**`, or adds or upgrades a runtime dependency. Say in the description that it needs the owner's review.
+- **Do not turn on auto-merge** when the pull request touches `.github/**`, `AGENTS.md`, `CLAUDE.md`, `public/sw.js`, `public/privacy.html`, `public/terms.html`, `index.html`, `vite.config.ts`, `src/google/**`, or adds or upgrades a runtime dependency (except Dependabot's own minor and patch updates, which its workflow sets to auto-merge; see below). Say in the description that it needs the owner's review.
 - Answer every review comment: fix it, or reply with the reason it does not apply. Resolve a thread only after it has been addressed. Never dismiss a review or re-request one to get around it.
 - Dependency updates: Dependabot proposes updates a week after release. Minor and patch npm updates merge automatically after CI and Copilot review; a major update becomes an issue and is done as its own pull request; GitHub Actions updates are merged by the owner. Never add a new runtime dependency without the owner's agreement in the issue.
 - If CI fails, fix the cause. Never skip, delete or weaken tests or checks to make CI pass.
