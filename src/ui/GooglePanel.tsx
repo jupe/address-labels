@@ -93,7 +93,7 @@ export function GooglePanel({ clientId, onClientId, labelIds, onLabelIds, onFetc
       <div class="google-setup">
         <p>
           Google-yhteyttä varten tarvitaan oma <strong>OAuth-asiakastunnus</strong> (Client ID, tyyppi “Web application”). Ohjeet ovat
-          sovelluksen <a href="https://github.com/jupe/postaddrprinter#google-yhteyden-asetus" target="_blank" rel="noopener">README:ssä</a>.
+          sovelluksen <a href="https://github.com/jupe/postaddrprinter#setting-up-the-google-connection" target="_blank" rel="noopener">README:ssä</a>.
           Tunnus tallentuu vain tähän selaimeen.
         </p>
         <div class="row">
