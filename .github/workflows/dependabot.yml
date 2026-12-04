@@ -16,6 +16,12 @@ on:
 
 permissions: {}
 
+# One run per PR at a time; a newer event cancels an older run, so the
+# decision always comes from the latest state of the PR.
+concurrency:
+  group: dependabot-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   automate:
     if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'jupe/address-labels'
@@ -38,14 +44,26 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_URL: ${{ github.event.pull_request.html_url }}
-        run: gh pr merge --auto --squash "$PR_URL"
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # Only for the commit this run checked; a newer push gets its own run.
+          if [ "$(gh pr view "$PR_URL" --json headRefOid --jq .headRefOid)" != "$HEAD_SHA" ]; then
+            echo "The PR has changed since this run started; the newer run decides."
+            exit 0
+          fi
+          gh pr merge --auto --squash "$PR_URL"
 
       - name: Turn auto-merge off if the update no longer qualifies
-        if: steps.auto.outcome == 'skipped' && github.event.pull_request.auto_merge
+        if: steps.auto.outcome == 'skipped'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_URL: ${{ github.event.pull_request.html_url }}
         run: |
+          # The live state, not the event payload: an older run may have enabled it since.
+          if [ "$(gh pr view "$PR_URL" --json autoMergeRequest --jq '.autoMergeRequest != null')" != "true" ]; then
+            echo "Auto-merge is off."
+            exit 0
+          fi
           gh pr merge --disable-auto "$PR_URL"
           gh pr comment "$PR_URL" --body "Auto-merge turned off: this update no longer qualifies (major version, other ecosystem or changed maintainers). The owner decides."
 
