@@ -31,6 +31,8 @@ export const de: Messages = {
   "privacy.storedNow": "Derzeit in diesem Browser gespeichert: {addresses} Adressen · {sheets} eigene Etikettenbögen.",
   "privacy.footer": "Kein Server · keine Analyse · keine Cookies – alles bleibt in Ihrem Browser.",
   "footer.source": "Quellcode",
+  "footer.privacyPolicy": "Datenschutzerklärung",
+  "footer.terms": "Nutzungsbedingungen",
 
   "recipients.title": "Empfänger",
   "sheet.title": "Etikettenbogen",

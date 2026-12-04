@@ -32,6 +32,8 @@ export const pt: Messages = {
   "privacy.storedNow": "Guardado neste navegador: {addresses} endereços · {sheets} folhas de etiquetas personalizadas.",
   "privacy.footer": "Sem servidor · sem análises · sem cookies – tudo fica no seu navegador.",
   "footer.source": "Código-fonte",
+  "footer.privacyPolicy": "Política de privacidade",
+  "footer.terms": "Termos de serviço",
 
   "recipients.title": "Destinatários",
   "sheet.title": "Folha de etiquetas",

@@ -31,6 +31,8 @@ export const en = {
   "privacy.storedNow": "Saved in this browser now: {addresses} addresses · {sheets} custom label sheets.",
   "privacy.footer": "No server · no analytics · no cookies – everything stays in your browser.",
   "footer.source": "Source code",
+  "footer.privacyPolicy": "Privacy policy",
+  "footer.terms": "Terms of service",
 
   "recipients.title": "Recipients",
   "sheet.title": "Label sheet",

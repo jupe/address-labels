@@ -30,6 +30,8 @@ export const fi: Messages = {
   "privacy.storedNow": "Tähän selaimeen on nyt tallennettu: {addresses} osoitetta · {sheets} omaa tarra-arkkia.",
   "privacy.footer": "Ei palvelinta · ei analytiikkaa · ei evästeitä – kaikki pysyy selaimessasi.",
   "footer.source": "Lähdekoodi",
+  "footer.privacyPolicy": "Tietosuojaseloste",
+  "footer.terms": "Käyttöehdot",
 
   "recipients.title": "Vastaanottajat",
   "sheet.title": "Tarra-arkki",

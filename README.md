@@ -83,6 +83,23 @@ Changes to origins can take a few minutes to take effect. An `origin_mismatch` e
 >
 > On sign-in Google shows a warning that the app is unverified. That is expected for an app in Testing status: choose "Continue". The access token stays in memory only and expires after about an hour, after which the app asks you to sign in again.
 
+### Opening sign-in to everyone (publishing)
+
+In **Testing** status only the listed test users can sign in. To let anyone sign in, fill in **Google Auth Platform → Branding** and publish the app. The values for this deployment are below; for a fork, use your own `<user>.github.io/<repo>`.
+
+| Field                     | Value                                                                                |
+| ------------------------- | ------------------------------------------------------------------------------------ |
+| App name                  | Address labels                                                                       |
+| User support email        | your email                                                                           |
+| App logo                  | [`public/logo-120.png`](public/logo-120.png) (120 × 120 px)                          |
+| Application home page     | `https://jupe.github.io/address-labels/`                                             |
+| Privacy policy link       | `https://jupe.github.io/address-labels/privacy.html` ([source](public/privacy.html)) |
+| Terms of service link     | `https://jupe.github.io/address-labels/terms.html` ([source](public/terms.html))     |
+| Authorized domains        | `jupe.github.io`                                                                     |
+| Developer contact address | your email                                                                           |
+
+Google requires the home page, privacy policy and terms to be on the same **authorized domain you have verified** (in [Google Search Console](https://search.google.com/search-console)), so they are served from GitHub Pages rather than github.com. Because `contacts.readonly` is a sensitive scope, publishing also needs Google's app verification. Until then the app works for test users, and showing the logo and name on the consent screen needs brand verification.
+
 ## Development
 
 Requires Node.js 20+.
@@ -145,6 +162,10 @@ The repository includes `.github/workflows/pages.yml`:
 ## Contributing
 
 New label sheets, translations, bug reports and code are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Please report security or privacy problems privately, as described in [SECURITY.md](SECURITY.md).
+
+## Privacy and terms
+
+See the [privacy policy](https://jupe.github.io/address-labels/privacy.html) and [terms of service](https://jupe.github.io/address-labels/terms.html).
 
 ## License
 
