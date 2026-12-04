@@ -74,7 +74,7 @@ describe("storage", () => {
       1,
     ]);
     S.saveSettings({ ...s, privacyAck: true });
-    S.saveList({ addresses: [], excluded: [] });
+    S.saveLists(S.loadLists());
     expect(st.m.size).toBe(2);
     S.clearAll();
     expect(st.m.size).toBe(0);
@@ -90,5 +90,20 @@ describe("storage", () => {
     const r = S.importLayouts(json);
     expect(r.layouts.map((l) => l.id)).toEqual(["oma"]);
     expect(r.rejected).toBe(1);
+  });
+});
+
+describe("lists storage", () => {
+  it("turns the single list of earlier versions into the first named list", () => {
+    const st = new Map<string, string>();
+    S.useStore({ getItem: (k) => st.get(k) ?? null, setItem: (k, v) => void st.set(k, v), removeItem: (k) => void st.delete(k) });
+    st.set("address-labels:list", JSON.stringify({ addresses: [{ id: "a", name: "A" }], excluded: ["a"] }));
+    const s = S.loadLists();
+    expect(s.lists).toHaveLength(1);
+    expect(s.lists[0].addresses.map((a) => a.id)).toEqual(["a"]);
+    expect(s.lists[0].excluded).toEqual(["a"]);
+    S.saveLists(s);
+    expect(st.has("address-labels:list")).toBe(false);
+    expect(S.loadLists().activeId).toBe(s.activeId);
   });
 });

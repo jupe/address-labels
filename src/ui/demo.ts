@@ -8,7 +8,43 @@ export function demoAddresses(): Address[] {
     d("2", { name: "Liisa ja Pekka Virtanen", street: "Koivukuja 7", postalCode: "33100", city: "Tampere", countryCode: "FI" }),
     d("3", { name: "Perhe Äijälä-Österberg", street: "Pitkäkuja 123 B 45", postalCode: "90100", city: "Oulu", countryCode: "FI" }),
     d("4", { name: "Anna Svensson", street: "Storgatan 5", postalCode: "111 22", city: "Stockholm", country: "Sweden", countryCode: "SE" }),
-    d("5", { name: "Mummo ja Ukki", street: "Mökkitie 12", postalCode: "41800", city: "Korpilahti", countryCode: "FI" }),
+    d("5", {
+      name: "Mummo ja Ukki",
+      street: "Rantakatu 4 B 12",
+      postalCode: "40100",
+      city: "Jyväskylä",
+      countryCode: "FI",
+      // A contact with two addresses: choose which one goes on the label.
+      alternatives: [
+        {
+          label: "Koti",
+          fields: {
+            street: "Rantakatu 4 B 12",
+            extended: "",
+            poBox: "",
+            postalCode: "40100",
+            city: "Jyväskylä",
+            region: "",
+            country: "",
+            countryCode: "FI",
+          },
+        },
+        {
+          label: "Mökki",
+          fields: {
+            street: "Mökkitie 12",
+            extended: "",
+            poBox: "",
+            postalCode: "41800",
+            city: "Korpilahti",
+            region: "",
+            country: "",
+            countryCode: "FI",
+          },
+        },
+      ],
+      altIndex: 0,
+    }),
     d("6", { name: "Esimerkki Oy / Johanna Laine", street: "PL 123", postalCode: "00101", city: "Helsinki", countryCode: "FI" }),
     d("7", {
       name: "John Smith",

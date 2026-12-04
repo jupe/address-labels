@@ -6,7 +6,7 @@
 
 Print address labels for postcards and letters. Recipients can come from **Google Contacts labels**, spreadsheets, pasted text or be typed by hand. The app lays them out on standard **label sheets** (A4 or US Letter) and tells you how many stamps you need. It runs entirely in your browser.
 
-- **No backend.** The whole app is one `index.html` that works on GitHub Pages, any static host, or opened straight from your own disk.
+- **No backend.** The whole app is one `index.html` that works on GitHub Pages, any static host, or opened straight from your own disk. The build also contains a web app manifest, icons and a small service worker for offline use.
 - **Private by design.** Addresses travel only between your browser and Google. Everything else (the address list, settings, your own label sheets and font) is kept in the browser's `localStorage` on your own computer. There are no analytics, cookies or tracking.
 
 <p align="center">
@@ -26,14 +26,19 @@ Print address labels for postcards and letters. Recipients can come from **Googl
   - **Files:** CSV/TSV, Excel `.xlsx` and LibreOffice `.ods` by drag & drop. Column headings in Finnish, English, German, Portuguese and Swedish are recognised, as is Google's/Outlook's own CSV export. A column-matching dialog lets you fix the guesses.
   - **Paste:** cells copied from Excel/Sheets, or free text with one address per block separated by empty lines.
   - **By hand:** add or correct any address in a form with country autocomplete, or write the label text freely. Edits never touch your Google contacts.
+- **Several lists with "sent" tracking:** keep e.g. _Christmas cards 2026_ and _Wedding invitations_ side by side. Mark recipients as sent (the app offers it right after printing), filter who is still missing, and start next year with **New list from this one**, which copies the recipients but not the sent marks.
+- **Sorting** by name, last name, postal code or country. The order applies to the printed labels too, and postal-code and country orders put domestic mail first.
+- **Contacts with several addresses** (home, work, cottage…): pick the one to use per contact. The choice survives fetching contacts again.
 - **Checks:** entries missing a street, postal code or city, or with an unrecognised country, are flagged and can be filtered.
 - **Label sheets:** 20 ready-made sheets (Avery L71xx, Avery Zweckform 34xx/36xx, US Letter 5160/5163, 70 × 36 mm X2125X), searchable by product code or size, plus an editor for custom sheets (JSON import/export).
+- **Label style:** bold name, line spacing, and an optional small sender line (return address) at the top of every label.
 - **Fonts:** Helvetica (default, 12 pt), Times or Courier. You can also load your own TrueType font (`.ttf`), which prints every character it contains. Text shrinks automatically when it doesn't fit.
 - **Live preview** in real millimetres. Click a label to mark it as already used; partly used sheets work too.
 - **Addresses formatted** by Posti/UPU rules ("00100 HELSINKI", foreign country in capitals).
 - **Stamp counter:** how many stamps to buy per zone (domestic / Europe / rest of the world, or domestic / international). You can enter stamps per card, stamps already owned, stamps per sheet and price; a per-country breakdown is shown.
 - **Printing:** the browser print dialog or a PDF download, a calibration page, and X/Y offsets to correct printer alignment.
 - Four steps in tabs (recipients → label sheet → preview → stamps). Light and dark themes; works on phones too.
+- **Installable and offline:** on GitHub Pages the app can be installed (Chrome, Edge, Android, or "Add to Home Screen" on iOS) and then works without a network. Only Google sign-in needs a connection.
 
 ## Usage
 
@@ -78,6 +83,23 @@ Changes to origins can take a few minutes to take effect. An `origin_mismatch` e
 >
 > On sign-in Google shows a warning that the app is unverified. That is expected for an app in Testing status: choose "Continue". The access token stays in memory only and expires after about an hour, after which the app asks you to sign in again.
 
+### Opening sign-in to everyone (publishing)
+
+In **Testing** status only the listed test users can sign in. To let anyone sign in, fill in **Google Auth Platform → Branding** and publish the app. The values for this deployment are below; for a fork, use your own `<user>.github.io/<repo>`.
+
+| Field                     | Value                                                                                |
+| ------------------------- | ------------------------------------------------------------------------------------ |
+| App name                  | Address labels                                                                       |
+| User support email        | your email                                                                           |
+| App logo                  | [`public/logo-120.png`](public/logo-120.png) (120 × 120 px)                          |
+| Application home page     | `https://jupe.github.io/address-labels/`                                             |
+| Privacy policy link       | `https://jupe.github.io/address-labels/privacy.html` ([source](public/privacy.html)) |
+| Terms of service link     | `https://jupe.github.io/address-labels/terms.html` ([source](public/terms.html))     |
+| Authorized domains        | `jupe.github.io`                                                                     |
+| Developer contact address | your email                                                                           |
+
+Google requires the home page, privacy policy and terms to be on the same **authorized domain you have verified** (in [Google Search Console](https://search.google.com/search-console)), so they are served from GitHub Pages rather than github.com. Because `contacts.readonly` is a sensitive scope, publishing also needs Google's app verification. Until then the app works for test users, and showing the logo and name on the consent screen needs brand verification.
+
 ## Development
 
 Requires Node.js 20+.
@@ -103,6 +125,8 @@ src/
     importer.ts  # column matching, pasted text
     spreadsheet.ts # .xlsx / .ods / CSV readers
     stamps.ts    # stamp counter
+    lists.ts     # named lists and "sent" tracking
+    sort.ts      # list and print order
     csv.ts       # CSV parse/export
     storage.ts   # localStorage
   i18n/        # fi / en / de / pt dictionaries (en is the reference)
@@ -138,6 +162,10 @@ The repository includes `.github/workflows/pages.yml`:
 ## Contributing
 
 New label sheets, translations, bug reports and code are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Please report security or privacy problems privately, as described in [SECURITY.md](SECURITY.md).
+
+## Privacy and terms
+
+See the [privacy policy](https://jupe.github.io/address-labels/privacy.html) and [terms of service](https://jupe.github.io/address-labels/terms.html).
 
 ## License
 
