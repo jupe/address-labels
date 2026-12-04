@@ -16,7 +16,15 @@ const emptyStub = fileURLToPath(new URL("./src/stubs/empty.ts", import.meta.url)
 function offlineCopy(): Plugin {
   return {
     name: "offline-copy",
-    apply: "build",
+    // The dev server would answer this path with its own development page
+    // (which needs the dev server to run), so say clearly that it is missing.
+    configureServer(server) {
+      server.middlewares.use("/address-labels.html", (_req, res) => {
+        res.statusCode = 404;
+        res.setHeader("Content-Type", "text/plain; charset=utf-8");
+        res.end("The offline version exists only in a build: run `npm run build` and open dist/address-labels.html.\n");
+      });
+    },
     writeBundle(options, bundle) {
       const page = bundle["index.html"];
       if (!page || page.type !== "asset") return;
