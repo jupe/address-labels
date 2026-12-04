@@ -1,3 +1,5 @@
 import { render } from "preact";
+import { App } from "./ui/App";
+import "./styles.css";
 
-render(<p>Osoitetarrat</p>, document.getElementById("app")!);
+render(<App />, document.getElementById("app")!);
