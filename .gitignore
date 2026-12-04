@@ -1,18 +1,15 @@
-# Python
-__pycache__/
-*.py[cod]
-*.egg-info/
-.venv/
-.pytest_cache/
-.ruff_cache/
-build/
+# Dependencies & build output
+node_modules/
 dist/
+coverage/
 
-# Secrets & local data – never commit
-credentials.json
-client_secret*.json
-token.json
+# Local env (Google client id etc.)
+.env.local
+.env.*.local
+
+# Generated / personal files
 *.pdf
+*.csv
 
 # OS / editor
 .DS_Store
