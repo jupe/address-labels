@@ -1,0 +1,112 @@
+/** Persistence in the browser's localStorage (nothing leaves the browser). */
+import type { Address } from "./address";
+import { validateLayout, type Layout } from "./layout";
+import { DEFAULT_OPTIONS, type RenderOptions } from "./plan";
+import { DEFAULT_LAYOUT_ID, PRESETS } from "./presets";
+
+const PREFIX = "postaddrprinter:";
+
+export interface Settings {
+  layoutId: string;
+  options: RenderOptions;
+  /** Google Contacts labels (contactGroup resource names) last used. */
+  labelIds: string[];
+  /** OAuth client id; overrides the one baked in at build time. */
+  clientId: string;
+}
+
+export interface SavedList {
+  addresses: Address[];
+  /** Ids unticked by the user. */
+  excluded: string[];
+}
+
+type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+
+function memoryStore(): Store {
+  const m = new Map<string, string>();
+  return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v), removeItem: (k) => void m.delete(k) };
+}
+
+let store: Store = typeof localStorage !== "undefined" ? localStorage : memoryStore();
+
+/** For tests. */
+export function useStore(s: Store) {
+  store = s;
+}
+
+function read<T>(key: string, fallback: T): T {
+  try {
+    const raw = store.getItem(PREFIX + key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function write(key: string, value: unknown) {
+  try {
+    store.setItem(PREFIX + key, JSON.stringify(value));
+  } catch {
+    /* quota / private mode – settings just won't persist */
+  }
+}
+
+export function loadSettings(): Settings {
+  const s = read<Partial<Settings>>("settings", {});
+  return {
+    layoutId: s.layoutId ?? DEFAULT_LAYOUT_ID,
+    options: { ...DEFAULT_OPTIONS, ...(s.options ?? {}) },
+    labelIds: Array.isArray(s.labelIds) ? s.labelIds : [],
+    clientId: s.clientId ?? "",
+  };
+}
+
+export function saveSettings(s: Settings) {
+  write("settings", s);
+}
+
+export function loadCustomLayouts(): Layout[] {
+  const list = read<Layout[]>("layouts", []);
+  return Array.isArray(list) ? list.filter((l) => l && l.id && validateLayout(l).length === 0).map((l) => ({ ...l, builtin: false })) : [];
+}
+
+export function saveCustomLayouts(layouts: Layout[]) {
+  write("layouts", layouts.map(({ builtin: _b, ...rest }) => rest));
+}
+
+export function allLayouts(custom: Layout[] = loadCustomLayouts()): Layout[] {
+  return [...PRESETS, ...custom];
+}
+
+export function loadList(): SavedList {
+  const l = read<Partial<SavedList>>("list", {});
+  return { addresses: Array.isArray(l.addresses) ? l.addresses : [], excluded: Array.isArray(l.excluded) ? l.excluded : [] };
+}
+
+export function saveList(l: SavedList) {
+  write("list", l);
+}
+
+export function clearList() {
+  store.removeItem(PREFIX + "list");
+}
+
+/** Export custom sheets as a JSON file body. */
+export function exportLayouts(layouts: Layout[]): string {
+  return JSON.stringify({ postaddrprinter: 1, layouts: layouts.map(({ builtin: _b, ...rest }) => rest) }, null, 2);
+}
+
+/** Parse an exported JSON; returns valid sheets and the count of rejected ones. */
+export function importLayouts(json: string): { layouts: Layout[]; rejected: number } {
+  const data = JSON.parse(json);
+  const list: unknown[] = Array.isArray(data) ? data : Array.isArray(data?.layouts) ? data.layouts : [];
+  const layouts: Layout[] = [];
+  let rejected = 0;
+  for (const item of list) {
+    const l = { ...(item as Layout), builtin: false };
+    if (typeof l.id === "string" && !PRESETS.some((p) => p.id === l.id) && validateLayout(l).length === 0) layouts.push(l);
+    else rejected++;
+  }
+  return { layouts, rejected };
+}
