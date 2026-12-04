@@ -5,7 +5,7 @@ import { perPage, type Layout } from "../core/layout";
 import { measure, pdfBlob, renderCalibrationPdf, renderPdf } from "../core/pdf";
 import { normalizeOptions, planPages } from "../core/plan";
 import { DEFAULT_LAYOUT_ID } from "../core/presets";
-import { currencyFor } from "../core/stamps";
+import { currencyFor, summarizeStamps } from "../core/stamps";
 import type { Rows } from "../core/spreadsheet";
 import * as store from "../core/storage";
 import type { Settings } from "../core/storage";
@@ -13,7 +13,7 @@ import type { FetchResult } from "../google/contacts";
 import { detectLang, I18nContext, isLang, LANGUAGES, makeI18n, type Lang } from "../i18n";
 import { downloadBlob, printPdfBlob, timestamp } from "./files";
 import { Icon } from "./icons";
-import { Button, Card, Disclosure, Tabs, Toggle } from "./kit";
+import { Button, Card, Tabs, Toggle } from "./kit";
 import { Preview } from "./Preview";
 import { Footer, PrivacyBanner, PrivacyPill } from "./Privacy";
 import { GoogleSource } from "./recipients/GoogleSource";
@@ -39,6 +39,13 @@ function initialSettings(): Settings {
 
 type SourceTab = "google" | "file" | "paste";
 
+const STEPS = ["recipients", "sheet", "preview", "stamps"] as const;
+type Step = (typeof STEPS)[number];
+const stepFromHash = (): Step => {
+  const h = typeof location !== "undefined" ? location.hash.slice(1) : "";
+  return (STEPS as readonly string[]).includes(h) ? (h as Step) : "recipients";
+};
+
 export function App() {
   const [settings, setSettings] = useState(initialSettings);
   const [custom, setCustom] = useState(store.loadCustomLayouts);
@@ -46,6 +53,17 @@ export function App() {
   const [notice, setNotice] = useState<Notice | null>(null);
   const [withoutAddress, setWithoutAddress] = useState<string[]>([]);
   const [tab, setTab] = useState<SourceTab>("google");
+  const [step, setStepState] = useState<Step>(stepFromHash);
+  const setStep = (s: Step) => {
+    setStepState(s);
+    history.replaceState(null, "", `#${s}`);
+    window.scrollTo({ top: 0 });
+  };
+  useEffect(() => {
+    const onHash = () => setStepState(stepFromHash());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
   const [importing, setImporting] = useState<{ rows: Rows; source: string } | null>(null);
   const [editor, setEditor] = useState<{ draft: Layout; isNew: boolean } | null>(null);
   const [outline, setOutline] = useState(false);
@@ -90,6 +108,10 @@ export function App() {
   }, [selected, layout, savedLayout, options]);
   const truncated = pages.flatMap((p) => p.labels).filter((l) => l.text?.truncated).length;
   const labelCount = selected.length * options.copies;
+  const stampsNeeded = useMemo(
+    () => summarizeStamps(selected, settings.options.homeCountry, settings.stamps).totalToBuy,
+    [selected, settings.options.homeCountry, settings.stamps],
+  );
 
   const updateSettings = (patch: Partial<Settings>) => setSettings((s) => ({ ...s, ...patch }));
   const state: AppState = { settings, updateSettings, list, setList, custom, setCustom, layouts, notify };
@@ -159,6 +181,33 @@ export function App() {
 
   const busyEditing = !!editor;
 
+  // ---- steps ----------------------------------------------------------------
+  const stepIndex = STEPS.indexOf(step);
+  const stepTitle = (k: Step) => t(k === "recipients" ? "recipients.title" : k === "sheet" ? "sheet.title" : k === "preview" ? "preview.title" : "stamps.title");
+  const stepSub: Record<Step, string> = {
+    recipients: list.addresses.length ? t("list.selected", { selected: selected.length, total: list.addresses.length }) : t("nav.empty"),
+    sheet: `${i18n.num(layout.labelWidth)} × ${i18n.num(layout.labelHeight)} mm · ${t("preview.labels", { n: perPage(layout) })}`,
+    preview: `${t("preview.labels", { n: labelCount })} · ${t("preview.sheets", { n: pages.length })}`,
+    stamps: t("nav.stamps", { n: stampsNeeded }),
+  };
+  const stepDone: Record<Step, boolean> = { recipients: selected.length > 0, sheet: selected.length > 0, preview: false, stamps: false };
+
+  const previewCard = (
+    <Card
+      icon="eye"
+      title={t("preview.title")}
+      actions={<span class="muted small">{stepSub.preview}</span>}
+    >
+      <Preview layout={layout} pages={pages} options={options} onToggleUsed={toggleUsed} />
+      <p class="hint center">{t("preview.clickHint")}</p>
+      {truncated > 0 && (
+        <p class="callout warn small">
+          <Icon name="alert" size={15} /> {t("preview.truncated", { n: truncated })}
+        </p>
+      )}
+    </Card>
+  );
+
   return (
     <I18nContext.Provider value={i18n}>
       <AppContext.Provider value={state}>
@@ -201,79 +250,111 @@ export function App() {
             </div>
           )}
 
-          <main class="layout">
-            <div class="col">
-              <Card step={1} title={t("recipients.title")}>
-                <Tabs
-                  value={tab}
-                  onChange={setTab}
-                  tabs={[
-                    { key: "google", label: t("source.google"), icon: "contacts" },
-                    { key: "file", label: t("source.file"), icon: "file" },
-                    { key: "paste", label: t("source.paste"), icon: "clipboard" },
-                  ]}
-                />
-                <div class="tab-panel">
-                  {tab === "google" && <GoogleSource onFetched={onFetched} />}
-                  {tab === "file" && <FileSource onRows={(rows, source) => setImporting({ rows, source })} />}
-                  {tab === "paste" && (
-                    <PasteSource
-                      onRows={(rows, source) => setImporting({ rows, source })}
-                      onBlocks={(addresses) => {
-                        addAddresses(addresses, false);
-                        notify("ok", t("paste.added", { n: addresses.length }));
-                      }}
-                    />
-                  )}
-                </div>
-                <div class="divider" />
-                <RecipientList withoutAddress={withoutAddress} />
-              </Card>
-            </div>
-
-            <div class="col">
-              <Card step={2} title={t("sheet.title")}>
-                {editor ? (
-                  <SheetEditor
-                    draft={editor.draft}
-                    isNew={editor.isNew}
-                    existingIds={custom.map((c) => c.id)}
-                    onChange={(d) => setEditor({ ...editor, draft: d })}
-                    onCancel={() => setEditor(null)}
-                    onSave={(l) => {
-                      setCustom([...custom.filter((c) => c.id !== l.id), l]);
-                      updateSettings({ layoutId: l.id, options: { ...settings.options, usedSlots: [] } });
-                      setEditor(null);
-                      notify("ok", t("sheet.saved", { name: l.name }));
-                    }}
-                  />
-                ) : (
-                  <SheetPicker onEdit={(d, isNew) => setEditor({ draft: d, isNew })} />
-                )}
-                <Disclosure title={t("opts.title")} icon="sliders">
-                  <PrintOptions />
-                </Disclosure>
-              </Card>
-
-              <Card
-                step={3}
-                title={t("preview.title")}
-                actions={
-                  <span class="muted small">
-                    {t("preview.labels", { n: labelCount })} · {t("preview.sheets", { n: pages.length })}
+          <nav class="steps" aria-label={t("nav.label")}>
+            <div class="steps-inner" role="tablist">
+              {STEPS.map((k, i) => (
+                <button
+                  key={k}
+                  role="tab"
+                  aria-selected={step === k}
+                  class={`step-tab ${step === k ? "active" : ""} ${stepDone[k] ? "done" : ""}`}
+                  onClick={() => setStep(k)}
+                >
+                  <span class="step-num">{stepDone[k] && step !== k ? <Icon name="check" size={14} /> : i + 1}</span>
+                  <span class="step-text">
+                    <span class="step-title">{stepTitle(k)}</span>
+                    <span class="step-sub">{stepSub[k]}</span>
                   </span>
-                }
-              >
-                <Preview layout={layout} pages={pages} options={options} onToggleUsed={toggleUsed} />
-                <p class="hint center">{t("preview.clickHint")}</p>
-                {truncated > 0 && (
-                  <p class="callout warn small">
-                    <Icon name="alert" size={15} /> {t("preview.truncated", { n: truncated })}
-                  </p>
-                )}
-              </Card>
+                </button>
+              ))}
+            </div>
+          </nav>
 
-              <StampsCard recipients={selected} />
+          <main class={`layout panel-${step}`}>
+            {step === "recipients" && (
+              <div class="grid-2">
+                <Card icon="plus" title={t("recipients.add")}>
+                  <Tabs
+                    value={tab}
+                    onChange={setTab}
+                    tabs={[
+                      { key: "google", label: t("source.google"), icon: "contacts" },
+                      { key: "file", label: t("source.file"), icon: "file" },
+                      { key: "paste", label: t("source.paste"), icon: "clipboard" },
+                    ]}
+                  />
+                  <div class="tab-panel">
+                    {tab === "google" && <GoogleSource onFetched={onFetched} />}
+                    {tab === "file" && <FileSource onRows={(rows, source) => setImporting({ rows, source })} />}
+                    {tab === "paste" && (
+                      <PasteSource
+                        onRows={(rows, source) => setImporting({ rows, source })}
+                        onBlocks={(addresses) => {
+                          addAddresses(addresses, false);
+                          notify("ok", t("paste.added", { n: addresses.length }));
+                        }}
+                      />
+                    )}
+                  </div>
+                </Card>
+                <Card icon="users" title={t("recipients.list")} actions={<span class="muted small">{stepSub.recipients}</span>}>
+                  <RecipientList withoutAddress={withoutAddress} />
+                </Card>
+              </div>
+            )}
+
+            {step === "sheet" && (
+              <div class="grid-2">
+                <div class="col">
+                  <Card icon="grid" title={t("sheet.title")}>
+                    {editor ? (
+                      <SheetEditor
+                        draft={editor.draft}
+                        isNew={editor.isNew}
+                        existingIds={custom.map((c) => c.id)}
+                        onChange={(d) => setEditor({ ...editor, draft: d })}
+                        onCancel={() => setEditor(null)}
+                        onSave={(l) => {
+                          setCustom([...custom.filter((c) => c.id !== l.id), l]);
+                          updateSettings({ layoutId: l.id, options: { ...settings.options, usedSlots: [] } });
+                          setEditor(null);
+                          notify("ok", t("sheet.saved", { name: l.name }));
+                        }}
+                      />
+                    ) : (
+                      <SheetPicker onEdit={(d, isNew) => setEditor({ draft: d, isNew })} />
+                    )}
+                  </Card>
+                  <Card icon="sliders" title={t("opts.title")}>
+                    <PrintOptions />
+                  </Card>
+                </div>
+                <div class="sticky-side">{previewCard}</div>
+              </div>
+            )}
+
+            {step === "preview" && <div class="narrow">{previewCard}</div>}
+
+            {step === "stamps" && (
+              <div class="narrow">
+                <StampsCard recipients={selected} />
+              </div>
+            )}
+
+            <div class="panel-nav">
+              {stepIndex > 0 ? (
+                <Button variant="ghost" icon="chevronLeft" onClick={() => setStep(STEPS[stepIndex - 1])}>
+                  {t("nav.back")}
+                </Button>
+              ) : (
+                <span />
+              )}
+              {stepIndex < STEPS.length - 1 && (
+                <Button onClick={() => setStep(STEPS[stepIndex + 1])}>
+                  {t("nav.next", { step: stepTitle(STEPS[stepIndex + 1]) })}
+                  <Icon name="chevronRight" size={16} />
+                </Button>
+              )}
             </div>
           </main>
 

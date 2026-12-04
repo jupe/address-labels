@@ -33,6 +33,13 @@ export const de: Messages = {
   "sheet.title": "Etikettenbogen",
   "preview.title": "Vorschau",
   "stamps.title": "Briefmarken",
+  "nav.label": "Schritte",
+  "nav.next": "Weiter: {step}",
+  "nav.back": "Zurück",
+  "nav.empty": "Noch nichts hinzugefügt",
+  "nav.stamps": { one: "1 Briefmarke", other: "{n} Briefmarken" },
+  "recipients.add": "Empfänger hinzufügen",
+  "recipients.list": "Ihre Liste",
 
   "source.google": "Google Kontakte",
   "source.file": "Datei",

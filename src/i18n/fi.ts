@@ -33,6 +33,13 @@ export const fi: Messages = {
   "sheet.title": "Tarra-arkki",
   "preview.title": "Esikatselu",
   "stamps.title": "Postimerkit",
+  "nav.label": "Vaiheet",
+  "nav.next": "Seuraava: {step}",
+  "nav.back": "Takaisin",
+  "nav.empty": "Ei vielä lisätty",
+  "nav.stamps": { one: "1 postimerkki", other: "{n} postimerkkiä" },
+  "recipients.add": "Lisää vastaanottajia",
+  "recipients.list": "Vastaanottajalista",
 
   "source.google": "Google-yhteystiedot",
   "source.file": "Tiedosto",

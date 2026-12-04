@@ -34,6 +34,13 @@ export const en = {
   "sheet.title": "Label sheet",
   "preview.title": "Preview",
   "stamps.title": "Stamps",
+  "nav.label": "Steps",
+  "nav.next": "Next: {step}",
+  "nav.back": "Back",
+  "nav.empty": "Nothing added yet",
+  "nav.stamps": { one: "1 stamp", other: "{n} stamps" },
+  "recipients.add": "Add recipients",
+  "recipients.list": "Your list",
 
   "source.google": "Google Contacts",
   "source.file": "File",

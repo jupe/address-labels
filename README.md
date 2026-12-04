@@ -25,11 +25,13 @@ A web app that runs entirely in the browser. It fetches postal addresses from a 
 ## Usage
 
 1. Open the app (GitHub Pages or `dist/index.html`).
-2. **Step 1 – Recipients:** fetch them from Google, drop a spreadsheet, paste, or add by hand. Check any flagged entries.
-3. **Step 2 – Label sheet:** pick your sheet. Under *Print settings* you can set the sending country, skip already-used labels, and so on.
-4. **Step 3 – Preview:** check the result. The **Stamps** card tells you how many stamps to buy.
-5. The first time, print the **calibration page** on plain paper, hold it against a label sheet up to the light, and correct with **Shift X/Y** if needed.
-6. **Print.** In the print dialog, choose **100 % / Actual size**, not "Fit to page".
+2. The app is split into four tabs. The print buttons stay at the bottom the whole time.
+   **Step 1 – Recipients:** fetch them from Google, drop a spreadsheet, paste, or add by hand. Check any flagged entries.
+3. **Step 2 – Label sheet:** pick your sheet, with a live preview beside it. *Print settings* covers the sending country, skipping already-used labels, and so on.
+4. **Step 3 – Preview:** check the result.
+5. **Step 4 – Stamps:** see how many stamps to buy.
+6. The first time, print the **calibration page** on plain paper, hold it against a label sheet up to the light, and correct with **Shift X/Y** if needed.
+7. **Print.** In the print dialog, choose **100 % / Actual size**, not "Fit to page".
 
 ## Setting up the Google connection
 

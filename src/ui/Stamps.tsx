@@ -76,7 +76,7 @@ export function StampsCard({ recipients }: { recipients: Address[] }) {
         </>
       )}
 
-      <Disclosure title={t("stamps.details")} icon="sliders">
+      <Disclosure title={t("stamps.details")} icon="sliders" defaultOpen>
         <div class="stack">
           <div class="row wrap">
             <Field label={t("opts.home")}>

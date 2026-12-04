@@ -34,6 +34,13 @@ export const pt: Messages = {
   "sheet.title": "Folha de etiquetas",
   "preview.title": "Pré-visualização",
   "stamps.title": "Selos",
+  "nav.label": "Passos",
+  "nav.next": "Seguinte: {step}",
+  "nav.back": "Voltar",
+  "nav.empty": "Ainda nada adicionado",
+  "nav.stamps": { one: "1 selo", other: "{n} selos" },
+  "recipients.add": "Adicionar destinatários",
+  "recipients.list": "A sua lista",
 
   "source.google": "Contactos Google",
   "source.file": "Ficheiro",
