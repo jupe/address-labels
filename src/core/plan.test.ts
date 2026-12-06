@@ -3,6 +3,9 @@ import { emptyAddress } from "./address";
 import { assignSlots, fitText, normalizeOptions, planPages, slotCount } from "./plan";
 import { PRESETS } from "./presets";
 import { createMeasure, renderCalibrationPdf, renderPdf, toPrintable } from "./pdf";
+import { combineHousehold, combineNames, householdNames } from "./households";
+import { newList } from "./lists";
+import { DEFAULT_PADDING } from "./layout";
 
 const sheet = PRESETS.find((p) => p.id === "avery-l7160")!; // 3×7
 const measure = createMeasure();
@@ -51,6 +54,43 @@ describe("planPages", () => {
     const b = planPages(people(1), sheet, { offsetX: 1.5, offsetY: -1 }, measure)[0].labels[0].text!;
     expect(b.xs[0] - a.xs[0]).toBeCloseTo(1.5);
     expect(b.baselines[0] - a.baselines[0]).toBeCloseTo(-1);
+  });
+
+  it("wraps a long household name without losing names or postal lines", () => {
+    const members = ["Alexandria", "Benjamin", "Cassandra", "Dominic", "Evangeline"].map((name, i) =>
+      emptyAddress({ id: String(i), name: `${name} Example`, street: "Imaginary Way 10", postalCode: "00100", city: "Helsinki" }),
+    );
+    const name = combineNames(householdNames(members), "and");
+    const household = combineHousehold(
+      newList("", members),
+      members.map((m) => m.id),
+      name,
+    ).addresses[0];
+    for (const boldName of [false, true]) {
+      const { rect, text } = planPages([household], sheet, { boldName }, measure)[0].labels[0];
+      expect(text!.truncated).toBe(false);
+      expect(text!.nameLines).toBeGreaterThan(1);
+      expect(text!.lines.slice(0, text!.nameLines).join(" ")).toBe(name);
+      expect(text!.lines.slice(text!.nameLines)).toEqual(["Imaginary Way 10", "00100 HELSINKI"]);
+      text!.lines.forEach((line, i) => {
+        expect(measure(line, text!.fontSize, boldName && i < text!.nameLines)).toBeLessThanOrEqual(rect.width - 2 * DEFAULT_PADDING);
+        expect(text!.xs[i]).toBeGreaterThanOrEqual(rect.x + DEFAULT_PADDING - 1e-6);
+        expect(text!.baselines[i]).toBeLessThan(rect.y + rect.height - DEFAULT_PADDING);
+      });
+    }
+  });
+
+  it("keeps existing fitting and truncation behavior when wrapping cannot help", () => {
+    const short = people(1)[0];
+    const household = { ...short, members: people(2) };
+    expect(planPages([household], sheet, {}, measure)[0].labels[0].text!.nameLines).toBe(1);
+    const long = { ...household, name: "Verylongname".repeat(20) };
+    expect(planPages([long], sheet, {}, measure)[0].labels[0].text!.truncated).toBe(true);
+    const regular = { ...long, members: undefined, name: "Very long name ".repeat(20) };
+    expect(planPages([regular], sheet, {}, measure)[0].labels[0].text!.nameLines).toBe(1);
+    expect(planPages([regular], sheet, {}, measure)[0].labels[0].text!.truncated).toBe(true);
+    const tooMany = { ...household, name: "Longname ".repeat(100) };
+    expect(planPages([tooMany], sheet, {}, measure)[0].labels[0].text!.truncated).toBe(true);
   });
 });
 
