@@ -78,8 +78,9 @@ export interface PlacedSender {
 export interface PlacedText {
   lines: string[];
   fontSize: number;
-  /** The first line is printed in bold. */
+  /** The recipient's name is printed in bold. */
   boldFirst: boolean;
+  nameLines: number;
   lineSpacing: number;
   sender: PlacedSender | null;
   /** x (mm) of each line's left edge and its baseline y (mm), offsets included. */
@@ -127,8 +128,9 @@ export function fitText(
   boxH: number,
   lineSpacing: number = LINE_HEIGHT,
   boldFirst = false,
+  nameLines = 1,
 ): { size: number; lines: string[]; truncated: boolean } {
-  const width = (l: string, i: number, size: number) => measure(l, size, boldFirst && i === 0);
+  const width = (l: string, i: number, size: number) => measure(l, size, boldFirst && i < nameLines);
   for (let size = maxSize; size >= minSize - 1e-9; size -= 0.25) {
     const widest = Math.max(0, ...lines.map((l, i) => width(l, i, size)));
     if (widest <= boxW && lines.length * size * lineSpacing * PT_TO_MM <= boxH) return { size, lines, truncated: false };
@@ -161,6 +163,7 @@ export function placeText(
   o: RenderOptions,
   measure: Measure,
   boldFirst = false,
+  wrapName = false,
 ): PlacedText | null {
   if (!lines.length) return null;
   const pad = layout.padding ?? DEFAULT_PADDING;
@@ -178,10 +181,30 @@ export function placeText(
   }
 
   const spacing = o.lineSpacing;
-  const fit = fitText(lines, measure, o.fontSize, o.minFontSize, boxW, boxH, spacing, boldFirst);
+  let nameLines = 1;
+  let fit = fitText(lines, measure, o.fontSize, o.minFontSize, boxW, boxH, spacing, boldFirst);
+  if (wrapName && fit.truncated && measure(lines[0], o.minFontSize, boldFirst) > boxW) {
+    for (let size = o.fontSize; ; size = Math.max(o.minFontSize, size - 0.25)) {
+      const wrapped: string[] = [];
+      for (const word of lines[0].split(/\s+/)) {
+        const last = wrapped.length - 1;
+        const next = last < 0 ? word : `${wrapped[last]} ${word}`;
+        if (last >= 0 && measure(next, size, boldFirst) > boxW) wrapped.push(word);
+        else if (last < 0) wrapped.push(word);
+        else wrapped[last] = next;
+      }
+      const candidate = fitText([...wrapped, ...lines.slice(1)], measure, size, size, boxW, boxH, spacing, boldFirst, wrapped.length);
+      if (!candidate.truncated) {
+        fit = candidate;
+        nameLines = wrapped.length;
+        break;
+      }
+      if (size === o.minFontSize) break;
+    }
+  }
   const leading = fit.size * spacing * PT_TO_MM;
   const blockH = fit.lines.length * leading;
-  const widths = fit.lines.map((l, i) => measure(l, fit.size, boldFirst && i === 0));
+  const widths = fit.lines.map((l, i) => measure(l, fit.size, boldFirst && i < nameLines));
   const top = boxTop + (boxH - blockH) / 2;
   const blockLeft = left + (boxW - Math.max(...widths)) / 2;
   // Baseline sits ~80 % down the em box, centred within the line's leading.
@@ -190,6 +213,7 @@ export function placeText(
     lines: fit.lines,
     fontSize: fit.size,
     boldFirst,
+    nameLines,
     lineSpacing: spacing,
     sender,
     xs: widths.map((w) => (o.align === "left" ? left : o.align === "center" ? left + (boxW - w) / 2 : blockLeft)),
@@ -228,7 +252,15 @@ export function planPages(addresses: Address[], layout: Layout, options: Partial
       labels: rects.map((rect) => {
         const address = slots[p * n + rect.index] ?? null;
         const text = address
-          ? placeText(formatAddress(address, o.homeCountry), rect, layout, o, measure, o.boldName && startsWithName(address))
+          ? placeText(
+              formatAddress(address, o.homeCountry),
+              rect,
+              layout,
+              o,
+              measure,
+              o.boldName && startsWithName(address),
+              !!address.members?.length,
+            )
           : null;
         return { rect, address, text };
       }),

@@ -166,7 +166,7 @@ export function renderPdf(addresses: Address[], layout: Layout, options: Partial
       }
       doc.setFontSize(t.fontSize);
       t.lines.forEach((line, i) => {
-        setWeight(doc, o.fontFamily, t.boldFirst && i === 0);
+        setWeight(doc, o.fontFamily, t.boldFirst && i < t.nameLines);
         doc.text(prep(line), t.xs[i], t.baselines[i]);
       });
     }

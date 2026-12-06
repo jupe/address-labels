@@ -67,7 +67,7 @@ export function Preview({
                         key={i}
                         x={text.xs[i]}
                         y={text.baselines[i]}
-                        font-weight={text.boldFirst && i === 0 && boldFace ? 700 : undefined}
+                        font-weight={text.boldFirst && i < text.nameLines && boldFace ? 700 : undefined}
                       >
                         {line}
                       </tspan>
