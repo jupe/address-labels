@@ -43,10 +43,10 @@
   "devDependencies": {
     "@babel/core": "^7.29.17",
     "@preact/preset-vite": "^2.10.6",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "prettier": "^3.10.2",
     "typescript": "^7.0.2",
-    "vite": "^8.4.1",
+    "vite": "^8.4.2",
     "vite-plugin-singlefile": "^2.3.4",
     "vitest": "^5.1.2"
   }
